@@ -103,7 +103,7 @@ test('the Chinese hub links both its cards and JSON-LD to the verified locales o
 		luzzy: 'https://luzzy.chat/zh-Hant',
 		mark: 'https://mark.sylphx.com',
 		pixzy: 'https://pixzy.ai/zh-tw/',
-		spiron: 'https://spiron.ai/zh-hant',
+		spiron: 'https://spiron.ai/zh-Hant',
 		tachyn: 'https://tachyn.ai/zh-hk',
 		tryit: 'https://tryit.fun/zh-HK',
 		viszy: 'https://viszy.ai/zh-TW',
