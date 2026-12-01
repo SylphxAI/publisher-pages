@@ -13,7 +13,7 @@
 		"zh-Hant": "把工作交給 AI 代理，收回成果時有證據可查。"
 	},
 	"external": "https://spiron.ai",
-	"externalZhHant": "https://spiron.ai/zh-hant",
+	"externalZhHant": "https://spiron.ai/zh-Hant",
 	"icon": "hub-icon.png",
 	"services": ["Hosting", "Data", "AI"],
 	"privacy": {
