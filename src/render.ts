@@ -9,8 +9,6 @@
 import { BRAND_SHEETS, iconLinks, LOCKUP, LOCKUP_HEIGHT, LOCKUP_WIDTH } from './brand'
 import {
 	type AppContent,
-	LOCALES,
-	type Locale,
 	PALETTE_KEYS,
 	type Palette,
 	type PaletteKey,
@@ -20,18 +18,30 @@ import {
 	type Text,
 	type Tool,
 } from './content'
+import { HUB } from './hub-strings'
+import {
+	APP_LOCALES,
+	type AppLocale,
+	ENGLISH_LANGUAGE_NAMES,
+	LANGUAGE_NAMES,
+	LOCALES,
+	type Locale,
+	localeSegment,
+} from './locales'
 import { UI } from './strings'
 import { KEY_TERMS, TERMS_SECTIONS, TERMS_UPDATED } from './terms'
 
-export const ASSET_PREFIX = '/apps/_assets'
+const PLATFORM_HOME: Partial<Record<Locale, string>> = {
+	ja: '/ja',
+	'zh-Hans': '/zh-hans',
+	'zh-Hant': '/zh-hant-hk',
+}
 
-/** Each language's segment, placed after the mounted prefix: `/apps/zh-hant/…`. */
-export const LOCALE_SEGMENT: Record<Locale, string> = { en: '', 'zh-Hant': 'zh-hant' }
-const LOCALE_NAME: Record<Locale, string> = { en: 'English', 'zh-Hant': '繁體中文' }
+export const ASSET_PREFIX = '/apps/_assets'
 
 /** The served path of an English path in `locale`. */
 export function localized(locale: Locale, path: string): string {
-	const segment = LOCALE_SEGMENT[locale]
+	const segment = localeSegment(locale)
 	if (segment === '') return path
 	const [, prefix, ...rest] = path.split('/')
 	return ['', prefix, segment, ...rest].join('/')
@@ -56,6 +66,7 @@ function fill(template: string, values: Record<string, string>): string {
 
 interface PageInput {
 	locale: Locale
+	locales: readonly Locale[]
 	/** English path of this page, such as `/apps/number-grove`. */
 	path: string
 	title: string
@@ -112,6 +123,7 @@ export function assetUrl(slug: string, file: string): string {
 
 export function page({
 	locale,
+	locales,
 	path,
 	title,
 	description,
@@ -123,21 +135,32 @@ export function page({
 	image,
 	jsonLd,
 }: PageInput): string {
-	const t = (s: Text) => s[locale]
+	const copy = HUB[locale]
 	const canonical = `${publisher.site}${localized(locale, path)}`
-	const alternates = LOCALES.map(
-		(l) => `<link rel="alternate" hreflang="${l}" href="${publisher.site}${localized(l, path)}">`,
-	).join('\n\t\t')
-	const switcher = LOCALES.filter((l) => l !== locale)
-		.map((l) => `<a href="${localized(l, path)}" hreflang="${l}" lang="${l}">${LOCALE_NAME[l]}</a>`)
-		.join(' ')
-	const footer = fill(t(UI.footerLine), {
+	const alternates = locales
+		.map((l) => `<link rel="alternate" hreflang="${l}" href="${publisher.site}${localized(l, path)}">`)
+		.join('\n\t\t')
+	const names = locale === 'en' ? ENGLISH_LANGUAGE_NAMES : LANGUAGE_NAMES
+	const nameLanguage = (l: Locale) => (locale === 'en' ? 'en' : l)
+	const switcher = locales
+		.map(
+			(l) =>
+				`<li><a href="${localized(l, path)}" hreflang="${l}" lang="${nameLanguage(l)}"${l === locale ? ' aria-current="page"' : ''}>${names[l]}</a></li>`,
+		)
+		.join('')
+	const footer = fill(copy.footer, {
 		year: '2026',
 		legal: escapeHtml(publisher.legalName),
-		jurisdiction: escapeHtml(t(publisher.jurisdiction)),
+		jurisdiction: escapeHtml(publisher.jurisdiction[locale]),
 		number: escapeHtml(publisher.companyNumber),
 		office: escapeHtml(publisher.registeredOffice),
 	})
+	const homePath = PLATFORM_HOME[locale]
+	const home = homePath ? publisher.site + homePath : '/'
+	const legalLinks =
+		path === '/apps' && !noindex
+			? ` <a href="${publisher.site}/legal/privacy" hreflang="en">${copy.privacy}</a> <a href="${publisher.site}/legal/terms" hreflang="en">${copy.terms}</a>`
+			: ''
 	return `<!doctype html>
 <html lang="${locale}">
 	<head>
@@ -157,21 +180,24 @@ export function page({
 		<link rel="stylesheet" href="${ASSET_PREFIX}/site.css">${themeSheet ? `\n\t\t<link rel="stylesheet" href="${themeSheet}">` : ''}${jsonLd ? `\n\t\t<script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>` : ''}
 	</head>
 	<body>
-		<a class="skip" href="#main">${t(UI.skip)}</a>
+		<a class="skip" href="#main">${copy.skip}</a>
 		<header class="bar">
-			<a class="brand" href="${locale === 'zh-Hant' ? `${publisher.site}/zh-hant-hk` : '/'}">
+			<a class="brand" href="${home}">
 				<picture>
 					<source srcset="${LOCKUP.dark}" media="(prefers-color-scheme: dark)">
 					<img src="${LOCKUP.light}" alt="Sylphx" width="${LOCKUP_WIDTH}" height="${LOCKUP_HEIGHT}">
 				</picture>
 			</a>
-			<nav aria-label="${t(UI.language)}">${switcher}</nav>
+			<details class="language-picker">
+				<summary>${copy.language}: <span lang="${nameLanguage(locale)}">${names[locale]}</span></summary>
+				<nav aria-label="${copy.language}"><ul>${switcher}</ul></nav>
+			</details>
 		</header>
 		<main id="main"${wide ? ' class="wide"' : ''}>
 ${body}
 		</main>
 		<footer class="foot">
-			<nav><a href="${localized(locale, '/apps')}">${t(UI.appsTitle)}</a> <a href="https://sylphx.com/open-source">${t(UI.openSourceTitle)}</a> <a href="mailto:${publisher.contactEmail}">${publisher.contactEmail}</a></nav>
+			<nav><a href="${localized(locale, '/apps')}">${copy.title}</a> <a href="https://sylphx.com/open-source" hreflang="en">${copy.openSource}</a>${legalLinks} <a href="mailto:${publisher.contactEmail}">${publisher.contactEmail}</a></nav>
 			<p>${footer}</p>
 		</footer>
 	</body>
@@ -179,7 +205,7 @@ ${body}
 `
 }
 
-function storeLabel(kind: 'app-store' | 'google-play' | 'web', locale: Locale): string {
+function storeLabel(kind: 'app-store' | 'google-play' | 'web', locale: AppLocale): string {
 	const labels = { 'app-store': UI.appStore, 'google-play': UI.googlePlay, web: UI.web }
 	return labels[kind][locale]
 }
@@ -198,18 +224,28 @@ export function hubApps(apps: AppContent[]): AppContent[] {
 	return [...running, ...apps.filter((a) => !running.includes(a) && a.external === undefined)]
 }
 
-/** Where an app lives: its own site, or its page here. */
-function appUrl(app: AppContent, publisher: Publisher, locale: Locale = 'en'): string {
-	if (app.external) return (locale === 'zh-Hant' && app.externalZhHant) || app.external
-	return `${publisher.site}${localized(locale, `/apps/${app.slug}`)}`
+/** Link to an existing localized destination or explicitly hand off to English. */
+function appDestination(
+	app: AppContent,
+	publisher: Publisher,
+	locale: Locale,
+): { href: string; language: Locale } {
+	if (app.external) {
+		const href = locale === 'en' ? undefined : app.externalLocales?.[locale]
+		return href === undefined ? { href: app.external, language: 'en' } : { href, language: locale }
+	}
+	const language = APP_LOCALES.some((l) => l === locale) ? locale : 'en'
+	return { href: publisher.site + localized(language, `/apps/${app.slug}`), language }
 }
+
+const appName = (app: AppContent, locale: Locale) => app.name[locale] ?? app.name.en
 
 /** `/apps/index.json`: the machine-readable hub, read by sylphx.com's home page. */
 export function appsIndexJson(apps: AppContent[], publisher: Publisher): string {
 	const entries = runsOnSylphx(apps).map((app) => ({
 		slug: app.slug,
 		name: app.name.en,
-		url: appUrl(app, publisher),
+		url: appDestination(app, publisher, 'en').href,
 		summary: app.tagline.en,
 		services: app.services,
 	}))
@@ -217,27 +253,26 @@ export function appsIndexJson(apps: AppContent[], publisher: Publisher): string 
 }
 
 export function appsIndex(apps: AppContent[], tools: Tool[], locale: Locale, publisher: Publisher): string {
-	const t = (s: Text) => s[locale]
+	const copy = HUB[locale]
 	const listed = hubApps(apps)
 	const cards = listed
 		.map((app) => {
-			const href = app.external ? appUrl(app, publisher, locale) : localized(locale, `/apps/${app.slug}`)
-			const handoffLanguage =
-				locale === 'zh-Hant' && app.external ? (app.externalZhHant ? locale : 'en') : null
-			const englishOnly = handoffLanguage === 'en'
+			const { href: destination, language: handoffLanguage } = appDestination(app, publisher, locale)
+			const href = app.external ? destination : new URL(destination).pathname
+			const englishOnly = locale !== 'en' && handoffLanguage === 'en'
 			const id = `app-${app.slug}`
 			const status = app.services?.length
-				? `<small class="app-services">${fill(t(UI.runsOn), { services: escapeHtml(app.services.join(', ')) })}</small>`
-				: `<span class="tag">${t(app.availability?.status === 'available' ? UI.available : UI.comingSoon)}</span>`
+				? `<small class="app-services">${fill(copy.runsOn, { services: escapeHtml(app.services.join(', ')) })}</small>`
+				: `<span class="tag">${app.availability?.status === 'available' ? copy.available : copy.comingSoon}</span>`
 			const mark = app.icon
 				? `<img class="app-mark" src="${assetUrl(app.slug, app.icon)}" alt="" width="44" height="44">`
 				: ''
 			return `			<li>
-				<a class="app-card" href="${escapeHtml(href)}" aria-labelledby="${id}" aria-describedby="${id}-summary${englishOnly ? ` ${id}-language` : ''}"${handoffLanguage ? ` hreflang="${handoffLanguage}"` : ''}>
+				<a class="app-card" href="${escapeHtml(href)}" aria-labelledby="${id}" aria-describedby="${id}-summary${englishOnly ? ` ${id}-language` : ''}"${(locale !== 'en' && app.external) || englishOnly ? ` hreflang="${handoffLanguage}"` : ''}>
 					<span class="app-card-top">${mark}<span class="app-card-arrow" aria-hidden="true">${app.external ? '↗' : '→'}</span></span>
-					<h2 id="${id}">${escapeHtml(t(app.name))}</h2>
-					<p id="${id}-summary">${escapeHtml(t(app.tagline))}</p>
-					<div class="app-card-meta">${status}${englishOnly ? `<span class="site-language" id="${id}-language">${t(UI.englishSite)}</span>` : ''}</div>
+					<h2 id="${id}">${escapeHtml(appName(app, locale))}</h2>
+					<p id="${id}-summary">${escapeHtml(app.tagline[locale])}</p>
+					<div class="app-card-meta">${status}${englishOnly ? `<span class="site-language" id="${id}-language">${copy.englishSite}</span>` : ''}</div>
 				</a>
 			</li>`
 		})
@@ -245,19 +280,19 @@ export function appsIndex(apps: AppContent[], tools: Tool[], locale: Locale, pub
 	const toolList = tools
 		.map(
 			(tool) =>
-				`\t\t\t\t\t<li><a href="${escapeHtml(tool.url)}">${escapeHtml(tool.name)}</a> — ${escapeHtml(t(tool.summary))}</li>`,
+				`\t\t\t\t\t<li><a href="${escapeHtml(tool.url)}">${escapeHtml(tool.name)}</a> — ${escapeHtml(tool.summary[locale])}</li>`,
 		)
 		.join('\n')
 	const body = `\t\t\t<div class="hub-intro">
-				<h1>${t(UI.appsTitle)}</h1>
-				<p class="lede">${t(UI.appsIntro)}</p>
+				<h1>${copy.title}</h1>
+				<p class="lede">${copy.intro}</p>
 			</div>
 			<ul class="app-grid">
 ${cards}
 			</ul>
 			<section class="block also-from">
-				<h2>${t(UI.alsoFromTitle)}</h2>
-				<p class="lede">${t(UI.alsoFromIntro)}</p>
+				<h2>${copy.toolsTitle}</h2>
+				<p class="lede">${copy.toolsIntro}</p>
 				<ul class="list">
 ${toolList}
 				</ul>
@@ -265,24 +300,25 @@ ${toolList}
 	const jsonLd = {
 		'@context': 'https://schema.org',
 		'@type': 'ItemList',
-		name: t(UI.appsTitle),
+		name: copy.title,
 		itemListElement: listed.map((app, i) => ({
 			'@type': 'ListItem',
 			position: i + 1,
 			item: {
 				'@type': 'SoftwareApplication',
-				name: t(app.name),
-				description: t(app.tagline),
-				url: appUrl(app, publisher, locale),
-				applicationCategory: t(app.category),
+				name: appName(app, locale),
+				description: app.tagline[locale],
+				url: appDestination(app, publisher, locale).href,
+				applicationCategory: app.category[locale],
 			},
 		})),
 	}
 	return page({
 		locale,
+		locales: LOCALES,
 		path: '/apps',
-		title: `${t(UI.appsTitle)} · Sylphx`,
-		description: t(UI.appsDescription),
+		title: `${copy.title} · Sylphx`,
+		description: copy.description,
 		body,
 		publisher,
 		jsonLd,
@@ -292,26 +328,26 @@ ${toolList}
 
 type AppPage = '' | 'privacy' | 'terms' | 'support'
 
-function appNav(app: AppContent, locale: Locale, current: AppPage): string {
+function appNav(app: AppContent, locale: AppLocale, current: AppPage): string {
 	const t = (s: Text) => s[locale]
 	const base = localized(locale, `/apps/${app.slug}`)
 	const link = (page: AppPage, label: string) =>
 		`<a href="${base}${page ? `/${page}` : ''}"${page === current ? ' aria-current="page"' : ''}>${escapeHtml(label)}</a>`
-	return `			<nav class="crumbs" aria-label="${escapeHtml(t(app.name))}">
+	return `			<nav class="crumbs" aria-label="${escapeHtml(appName(app, locale))}">
 				<a href="${localized(locale, '/apps')}">${t(UI.allApps)}</a>
-				${link('', t(app.name))}
+				${link('', appName(app, locale))}
 				${link('privacy', t(UI.privacyNav))}
 				${link('terms', t(UI.termsNav))}
 				${link('support', t(UI.support))}
 			</nav>`
 }
 
-function img(slug: string, p: Picture, locale: Locale, eager = false): string {
+function img(slug: string, p: Picture, locale: AppLocale, eager = false): string {
 	const loading = eager ? 'fetchpriority="high"' : 'loading="lazy"'
 	return `<img src="${assetUrl(slug, p.src[locale])}" alt="${escapeHtml(p.alt[locale])}" width="${p.width}" height="${p.height}" ${loading} decoding="async">`
 }
 
-function section(s: Section, locale: Locale): string {
+function section(s: Section, locale: AppLocale): string {
 	const t = (x: Text) => escapeHtml(x[locale])
 	const tag = s.style === 'steps' ? 'ol' : 'ul'
 	const items = s.items.map((i) => `\t\t\t\t\t<li><h3>${t(i.title)}</h3><p>${t(i.body)}</p></li>`).join('\n')
@@ -324,17 +360,17 @@ ${items}
 			</section>`
 }
 
-export function appLanding(app: AppContent, locale: Locale, publisher: Publisher): string {
+export function appLanding(app: AppContent, locale: AppLocale, publisher: Publisher): string {
 	const t = (s: Text) => s[locale]
 	const e = (s: Text) => escapeHtml(s[locale])
 	const rich = app.sections !== undefined
 	const stores = app.external
-		? [{ kind: 'web' as const, url: appUrl(app, publisher, locale) }]
+		? [{ kind: 'web' as const, url: appDestination(app, publisher, locale).href }]
 		: (app.availability?.stores ?? [])
 	const get =
 		stores.length > 0
 			? `<p class="stores">${stores.map((s) => `<a class="button" href="${escapeHtml(s.url)}">${storeLabel(s.kind, locale)}</a>`).join(' ')}</p>`
-			: `<p class="note"><span class="tag">${t(UI.comingSoon)}</span> ${t(UI.notYetInStores)}</p>`
+			: `<p class="note"><span class="tag">${HUB[locale].comingSoon}</span> ${t(UI.notYetInStores)}</p>`
 	const itemHeading = app.featuresHeading ? 'h3' : 'h2'
 	const featureItems = (app.features ?? [])
 		.map((f) => `\t\t\t\t<li><${itemHeading}>${e(f.title)}</${itemHeading}><p>${e(f.body)}</p></li>`)
@@ -356,9 +392,9 @@ ${featureItems}
 	const lessonLink = hasShots
 		? `<a class="button lesson-link" href="#lesson-preview">${t(UI.seeLesson)} <span aria-hidden="true">↓</span></a>`
 		: ''
-	const heroText = `<div class="hero-identity">${icon}<p class="eyebrow">${e(app.category)}</p></div>
-				<h1>${e(app.name)}</h1>
-				<p class="lede">${e(app.tagline)}</p>
+	const heroText = `<div class="hero-identity">${icon}<p class="eyebrow">${escapeHtml(app.category[locale])}</p></div>
+				<h1>${escapeHtml(appName(app, locale))}</h1>
+				<p class="lede">${escapeHtml(app.tagline[locale])}</p>
 				${get}
 				${lessonLink}`
 	const hero = app.hero
@@ -420,9 +456,10 @@ ${app.support.faq.map((f) => `\t\t\t\t<details><summary>${e(f.q)}</summary><p>${
 		.join('\n')
 	return page({
 		locale,
+		locales: APP_LOCALES,
 		path: `/apps/${app.slug}`,
-		title: `${t(app.name)} · Sylphx`,
-		description: t(app.tagline),
+		title: `${appName(app, locale)} · Sylphx`,
+		description: app.tagline[locale],
 		body,
 		publisher,
 		themeSheet: themeSheetUrl(app),
@@ -437,7 +474,7 @@ interface LegalSection {
 	body: string
 }
 
-function legalSections(sections: LegalSection[], locale: Locale): string {
+function legalSections(sections: LegalSection[], locale: AppLocale): string {
 	return `<nav class="doc-toc" aria-labelledby="doc-toc-heading">
 				<h2 id="doc-toc-heading">${UI.onThisPage[locale]}</h2>
 				<ul>${sections.map(({ id, heading }) => `<li><a href="#${id}">${heading}</a></li>`).join('')}</ul>
@@ -454,19 +491,19 @@ function productPolicyLink(href: string, label: string): string {
 	return `<p><a class="button" href="${escapeHtml(href)}">${escapeHtml(label)} <span aria-hidden="true">↗</span></a></p>`
 }
 
-function contactAction(publisher: Publisher, locale: Locale): string {
+function contactAction(publisher: Publisher, locale: AppLocale): string {
 	const email = escapeHtml(publisher.contactEmail)
 	return `<p><a class="button contact-action" href="mailto:${email}">${UI.emailUs[locale]} <span aria-hidden="true">↗</span></a></p>`
 }
 
-const colon = (locale: Locale) => (locale === 'zh-Hant' ? '：' : ': ')
+const colon = (locale: AppLocale) => (locale === 'zh-Hant' ? '：' : ': ')
 
-export function appPrivacy(app: AppContent, locale: Locale, publisher: Publisher): string {
+export function appPrivacy(app: AppContent, locale: AppLocale, publisher: Publisher): string {
 	const t = (s: Text) => s[locale]
 	const privacy = app.privacy
 	if (!privacy) throw new Error(`${app.slug}: no privacy content`)
 	const who = fill(t(UI.whoWeAreBody), {
-		app: escapeHtml(t(app.name)),
+		app: escapeHtml(appName(app, locale)),
 		legal: escapeHtml(publisher.legalName),
 		jurisdiction: escapeHtml(t(publisher.jurisdiction)),
 		number: escapeHtml(publisher.companyNumber),
@@ -489,15 +526,16 @@ export function appPrivacy(app: AppContent, locale: Locale, publisher: Publisher
 		},
 	]
 	const body = `${appNav(app, locale, 'privacy')}
-			<h1>${escapeHtml(t(app.name))}${colon(locale)}${t(UI.privacy)}</h1>
+			<h1>${escapeHtml(appName(app, locale))}${colon(locale)}${t(UI.privacy)}</h1>
 			<p class="note">${t(UI.lastUpdated)}${colon(locale)}<time datetime="${privacy.updated}">${privacy.updated}</time></p>
 			<p class="lede">${escapeHtml(t(privacy.summary))}</p>
 ${app.publisherPages ? productPolicyLink(app.publisherPages.privacy[locale], t(UI.privacyNav)) : ''}
 ${legalSections(sections, locale)}`
 	return page({
 		locale,
+		locales: APP_LOCALES,
 		path: `/apps/${app.slug}/privacy`,
-		title: `${t(UI.privacy)} · ${t(app.name)}`,
+		title: `${t(UI.privacy)} · ${appName(app, locale)}`,
 		description: t(privacy.summary),
 		body,
 		publisher,
@@ -505,16 +543,17 @@ ${legalSections(sections, locale)}`
 	})
 }
 
-export function appTerms(app: AppContent, locale: Locale, publisher: Publisher): string {
+export function appTerms(app: AppContent, locale: AppLocale, publisher: Publisher): string {
 	const t = (s: Text) => s[locale]
 	if (app.publisherPages) {
-		const name = t(app.name)
+		const name = appName(app, locale)
 		const heading = `${name}${colon(locale)}${t(UI.terms)}`
 		const body = `${appNav(app, locale, 'terms')}
 			<h1>${escapeHtml(heading)}</h1>
 			${productPolicyLink(app.publisherPages.terms[locale], t(UI.termsNav))}`
 		return page({
 			locale,
+			locales: APP_LOCALES,
 			path: `/apps/${app.slug}/terms`,
 			title: heading,
 			description: heading,
@@ -523,7 +562,7 @@ export function appTerms(app: AppContent, locale: Locale, publisher: Publisher):
 		})
 	}
 	const values = {
-		app: escapeHtml(t(app.name)),
+		app: escapeHtml(appName(app, locale)),
 		legal: escapeHtml(publisher.legalName),
 		number: escapeHtml(publisher.companyNumber),
 		office: escapeHtml(publisher.registeredOffice),
@@ -542,21 +581,22 @@ export function appTerms(app: AppContent, locale: Locale, publisher: Publisher):
 		})),
 	]
 	const body = `${appNav(app, locale, 'terms')}
-			<h1>${escapeHtml(t(app.name))}${colon(locale)}${t(UI.terms)}</h1>
+			<h1>${escapeHtml(appName(app, locale))}${colon(locale)}${t(UI.terms)}</h1>
 			<p class="note">${t(UI.lastUpdated)}${colon(locale)}<time datetime="${TERMS_UPDATED}">${TERMS_UPDATED}</time></p>
 ${legalSections(sections, locale)}`
 	return page({
 		locale,
+		locales: APP_LOCALES,
 		path: `/apps/${app.slug}/terms`,
-		title: `${t(UI.terms)} · ${t(app.name)}`,
-		description: fill(t(KEY_TERMS[0] as Text), { app: t(app.name) }),
+		title: `${t(UI.terms)} · ${appName(app, locale)}`,
+		description: fill(t(KEY_TERMS[0] as Text), { app: appName(app, locale) }),
 		body,
 		publisher,
 		themeSheet: themeSheetUrl(app),
 	})
 }
 
-export function appSupport(app: AppContent, locale: Locale, publisher: Publisher): string {
+export function appSupport(app: AppContent, locale: AppLocale, publisher: Publisher): string {
 	const t = (s: Text) => s[locale]
 	const support = app.support
 	if (!support) throw new Error(`${app.slug}: no support content`)
@@ -564,15 +604,16 @@ export function appSupport(app: AppContent, locale: Locale, publisher: Publisher
 		.map((f) => `\t\t\t<h3>${escapeHtml(t(f.q))}</h3>\n\t\t\t<p>${escapeHtml(t(f.a))}</p>`)
 		.join('\n')
 	const body = `${appNav(app, locale, 'support')}
-			<h1>${escapeHtml(t(app.name))}${colon(locale)}${t(UI.support)}</h1>
+			<h1>${escapeHtml(appName(app, locale))}${colon(locale)}${t(UI.support)}</h1>
 			<p class="lede">${t(UI.supportIntro)}</p>
 			<p><a class="button" href="mailto:${support.email}?subject=${encodeURIComponent(app.name.en)}">${t(UI.contactUs)}${colon(locale)}${support.email}</a></p>
 			<h2>${t(UI.faq)}</h2>
 ${faq}`
 	return page({
 		locale,
+		locales: APP_LOCALES,
 		path: `/apps/${app.slug}/support`,
-		title: `${t(UI.support)} · ${t(app.name)}`,
+		title: `${t(UI.support)} · ${appName(app, locale)}`,
 		description: t(UI.supportIntro),
 		body,
 		publisher,
@@ -582,10 +623,10 @@ ${faq}`
 
 export function notFound(publisher: Publisher): string {
 	const body = `\t\t\t<h1>${UI.notFound.en}</h1>
-			<p class="lede" lang="en">${UI.notFoundBody.en} <a href="/apps">/apps</a></p>
-			<p class="lede" lang="zh-Hant">${UI.notFoundBody['zh-Hant']} <a href="/apps/zh-hant">/apps/zh-hant</a></p>`
+			<p class="lede" lang="en">${UI.notFoundBody.en} <a href="/apps">/apps</a></p>`
 	return page({
 		locale: 'en',
+		locales: LOCALES,
 		path: '/apps',
 		title: `${UI.notFound.en} · Sylphx`,
 		description: UI.notFoundBody.en,

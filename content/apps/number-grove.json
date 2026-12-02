@@ -2,15 +2,30 @@
 	"slug": "number-grove",
 	"name": {
 		"en": "Number Grove",
-		"zh-Hant": "數字花園"
+		"zh-Hant": "數字花園",
+		"zh-Hans": "数字花园"
 	},
 	"category": {
 		"en": "Education, ages 3 to 7",
-		"zh-Hant": "教育・三至七歲"
+		"zh-Hant": "教育・三至七歲",
+		"de": "Lernen, 3 bis 7 Jahre",
+		"es": "Educación, de 3 a 7 años",
+		"fr": "Éveil aux maths, de 3 à 7 ans",
+		"ja": "知育・3〜7歳",
+		"ko": "교육 · 3~7세",
+		"pt-BR": "Educação, de 3 a 7 anos",
+		"zh-Hans": "启蒙教育 · 3 至 7 岁"
 	},
 	"tagline": {
 		"en": "Count, compare and recognise numbers in short games for ages 3 to 7. Their garden grows as they play.",
-		"zh-Hant": "讓三至七歲孩子透過小遊戲學數數、比較多少和認數字。孩子邊玩，花園邊長大。"
+		"zh-Hant": "讓三至七歲孩子透過小遊戲學數數、比較多少和認數字。孩子邊玩，花園邊長大。",
+		"de": "Kurze Spiele zum Zählen, Vergleichen und Erkennen von Zahlen für Kinder von 3 bis 7 Jahren. Beim Spielen wächst ihr eigener Garten.",
+		"es": "Juegos cortos para aprender a contar, comparar cantidades y reconocer números, de 3 a 7 años. Su jardín crece mientras juegan.",
+		"fr": "De petits jeux pour apprendre à compter, à comparer des quantités et à reconnaître les nombres de 3 à 7 ans. Le jardin grandit au fil des parties.",
+		"ja": "3〜7歳向けのミニゲームで、数え方や数の大小、数字の読み方を学べます。遊ぶたびに庭が育ちます。",
+		"ko": "3~7세 아이들이 짧은 게임으로 수를 세고, 양을 비교하고, 숫자를 익혀요. 게임을 할수록 아이의 정원이 자라요.",
+		"pt-BR": "Jogos rápidos para crianças de 3 a 7 anos aprenderem a contar, comparar quantidades e reconhecer números. O jardim cresce enquanto elas brincam.",
+		"zh-Hans": "3 至 7 岁的孩子可以通过小游戏学数数、比多少、认数字。孩子一边玩，一边把自己的花园一点点种起来。"
 	},
 	"icon": "icon.svg",
 	"hero": {

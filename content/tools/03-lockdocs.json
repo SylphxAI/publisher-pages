@@ -3,6 +3,13 @@
 	"url": "https://github.com/SylphxAI/lockdocs",
 	"summary": {
 		"en": "Exact-version library docs from your lockfile — local, offline, no rate limits.",
-		"zh-Hant": "按你的鎖定檔取得完全對應版本的函式庫文件：在本機離線運行，沒有請求次數限制。"
+		"zh-Hant": "按你的鎖定檔取得完全對應版本的函式庫文件：在本機離線運行，沒有請求次數限制。",
+		"de": "Die passende Bibliotheksdokumentation für die Versionen in deiner Lockdatei. Lokal, offline und ohne Anfragelimit.",
+		"es": "Consulta la documentación de la versión exacta de cada biblioteca que figura en tu archivo de bloqueo. En tu equipo, sin conexión ni límites de consultas.",
+		"fr": "Retrouvez la documentation des bibliothèques dans les versions exactes de votre fichier de verrouillage. En local, hors ligne et sans limite de requêtes.",
+		"ja": "ロックファイルをもとに、使っているライブラリのバージョンに一致するドキュメントを参照できます。端末上でオフライン動作し、リクエスト数の制限もありません。",
+		"ko": "잠금 파일에 기록된 버전과 정확히 일치하는 라이브러리 문서를 찾아보세요. 기기에서 오프라인으로 작동하며 요청 횟수 제한이 없어요.",
+		"pt-BR": "Consulte a documentação das versões exatas das bibliotecas registradas no seu arquivo de lock. Tudo local, sem internet e sem limite de consultas.",
+		"zh-Hans": "根据锁定文件查阅与依赖版本完全对应的库文档。全程在本机离线运行，不限制查询次数。"
 	}
 }

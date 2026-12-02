@@ -6,14 +6,32 @@
 	},
 	"category": {
 		"en": "Conversation practice",
-		"zh-Hant": "對話練習"
+		"zh-Hant": "對話練習",
+		"de": "Sprechtraining",
+		"es": "Práctica de conversación",
+		"fr": "Pratique orale",
+		"ja": "スピーキング練習",
+		"ko": "회화 연습",
+		"pt-BR": "Prática de conversação",
+		"zh-Hans": "口语练习"
 	},
 	"tagline": {
 		"en": "AI exam prep and real-time voice coach for IELTS, TOEFL, and PTE with instant band-score feedback.",
-		"zh-Hant": "用 AI 備考 IELTS、TOEFL 及 PTE，跟即時語音教練練習，完成後即看評分回饋。"
+		"zh-Hant": "用 AI 備考 IELTS、TOEFL 及 PTE，跟即時語音教練練習，完成後即看評分回饋。",
+		"de": "Bereite dich mit KI auf IELTS, TOEFL und PTE vor. Übe das Sprechen im Live-Gespräch und erhalte direkt eine Rückmeldung zu deiner Punktzahl.",
+		"es": "Prepárate para el IELTS, el TOEFL y el PTE con IA. Practica la expresión oral en tiempo real y recibe una valoración inmediata de tu puntuación.",
+		"fr": "Préparez l’IELTS, le TOEFL et le PTE avec l’IA. Entraînez-vous à l’oral en temps réel et obtenez aussitôt une estimation de votre score.",
+		"ja": "AI で IELTS・TOEFL・PTE の対策を。音声コーチと話して練習し、その場でスコアの目安を確認できます。",
+		"ko": "AI로 IELTS, TOEFL, PTE를 준비하세요. 음성 코치와 실시간으로 말하기를 연습하고 바로 예상 점수와 피드백을 받아 보세요.",
+		"pt-BR": "Prepare-se para IELTS, TOEFL e PTE com IA. Pratique a fala com um treinador de voz em tempo real e receba na hora uma estimativa da sua nota.",
+		"zh-Hans": "用 AI 备考雅思、托福和 PTE。与语音教练实时对话练习，结束后马上查看预估分数和反馈。"
 	},
 	"external": "https://luzzy.chat",
-	"externalZhHant": "https://luzzy.chat/zh-Hant",
+	"externalLocales": {
+		"ja": "https://luzzy.chat/ja",
+		"zh-Hans": "https://luzzy.chat/zh-Hans",
+		"zh-Hant": "https://luzzy.chat/zh-Hant"
+	},
 	"icon": "hub-icon.png",
 	"services": ["Hosting", "Data", "Auth", "AI"]
 }

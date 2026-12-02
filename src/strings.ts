@@ -2,25 +2,6 @@ import type { Text } from './content'
 
 /** Interface copy shared by every page. */
 export const UI = {
-	appsTitle: { en: 'Built on Sylphx', 'zh-Hant': '以 Sylphx 打造的產品' },
-	appsIntro: {
-		en: 'Explore apps for work, play and everyday life.',
-		'zh-Hant': '工作、學習、玩樂，都有合適的應用程式。',
-	},
-	appsDescription: {
-		en: 'The products Sylphx builds and runs on its own platform: what each one does, where to find it, and which Sylphx services it runs on.',
-		'zh-Hant': 'Sylphx 在自家平台上打造及運行的產品：各自的用途、網址，以及所使用的 Sylphx 服務。',
-	},
-	alsoFromTitle: { en: 'Also from Sylphx', 'zh-Hant': 'Sylphx 的其他產品' },
-	alsoFromIntro: {
-		en: 'Open-source tools we publish.',
-		'zh-Hant': '我們發佈的開源工具。',
-	},
-	runsOn: { en: 'Runs on: Sylphx {services}', 'zh-Hant': '運行於：Sylphx {services}' },
-	openSourceTitle: { en: 'Open source', 'zh-Hant': '開源項目' },
-	comingSoon: { en: 'Coming soon', 'zh-Hant': '即將推出' },
-	available: { en: 'Available', 'zh-Hant': '已推出' },
-	englishSite: { en: 'English site', 'zh-Hant': '英文網站' },
 	seeLesson: { en: 'See lesson screens', 'zh-Hant': '查看課程畫面' },
 	onThisPage: { en: 'On this page', 'zh-Hant': '本頁目錄' },
 	emailUs: { en: 'Email us', 'zh-Hant': '發送電郵' },
@@ -78,12 +59,6 @@ export const UI = {
 		en: 'Questions about privacy go to {email}.',
 		'zh-Hant': '有關私隱的查詢，請電郵至 {email}。',
 	},
-	footerLine: {
-		en: '© {year} {legal}, registered in {jurisdiction}, company no. {number}. Registered office: {office}.',
-		'zh-Hant': '© {year} {legal}，於{jurisdiction}註冊，公司編號 {number}。註冊辦事處：{office}。',
-	},
-	skip: { en: 'Skip to content', 'zh-Hant': '跳至內容' },
-	language: { en: 'Language', 'zh-Hant': '語言' },
 	notFound: { en: 'Page not found', 'zh-Hant': '找不到頁面' },
 	notFoundBody: {
 		en: 'This page does not exist. See all apps instead.',
