@@ -42,6 +42,15 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run check
       - run: bun run build
+      - name: Catalog Chromium checks
+        run: |
+          bunx playwright-core install --no-shell chromium
+          docker run --detach --rm --name publisher-browser --publish 127.0.0.1:8080:8080 \
+            --volume "$PWD/dist:/usr/share/nginx/html:ro" \
+            --volume "$PWD/nginx.conf:/etc/nginx/conf.d/default.conf:ro" nginxinc/nginx-unprivileged:1.27-alpine
+          trap 'docker stop publisher-browser' EXIT
+          curl --retry 5 --retry-connrefused --fail --silent --show-error localhost:8080/healthz
+          bun run test:browser
 
   # The marker. Named exactly `verified`; never a required check.
   verified:
