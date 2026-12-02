@@ -9,8 +9,8 @@
 		"zh-Hant": "相片清理"
 	},
 	"tagline": {
-		"en": "Clear duplicates and blurry shots from Google Photos. Free on Chrome as Google Photos Delete Tool.",
-		"zh-Hant": "找出並刪除 Google 相簿內重複或模糊的相片。Chrome 免費擴充功能：Google Photos Delete Tool。"
+		"en": "Clean duplicates and blurry shots from Google Photos on-device, plus AI HD photo restore.",
+		"zh-Hant": "在裝置上清理 Google 相簿的重複及模糊相片，另有 AI 高清相片修復。"
 	},
 	"external": "https://pixzy.ai",
 	"externalZhHant": "https://pixzy.ai/zh-tw/",
@@ -19,6 +19,6 @@
 	"source": {
 		"repo": "SylphxAI/pixzy",
 		"path": "sylphx.toml",
-		"note": "Runs on Sylphx: pixzy.ai is the web service declared in the repository root sylphx.toml. The name is the product's own (site/llms.txt: \"Pixzy (Google Photos Delete Tool)\"); the one-liner follows pixzy.ai and names the Chrome Web Store listing, Google Photos Delete Tool (jiahfbbfpacpolomdjlpdpiljllcdenb), so returning users recognise it."
+		"note": "Runs on Sylphx: pixzy.ai is the web service declared in the repository root sylphx.toml. The tagline reflects pixzy.ai: cleanup runs locally in the browser, and AI photo restore is a separate Studio feature."
 	}
 }
