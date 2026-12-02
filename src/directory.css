@@ -287,6 +287,27 @@
 	}
 }
 @media (max-width: 639px) {
+	.directory-heading {
+		margin-block: 12px 12px;
+	}
+	.directory-controls {
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 8px;
+		align-items: center;
+	}
+	.directory-filters {
+		grid-column: 1 / -1;
+		grid-row: 2;
+	}
+	.directory-count {
+		grid-column: 2;
+		grid-row: 1;
+		max-inline-size: 13ch;
+		text-align: end;
+	}
+	#catalog-apps {
+		margin-top: 12px;
+	}
 	.app-grid {
 		gap: 10px;
 	}
@@ -297,5 +318,15 @@
 	.app-card .app-mark {
 		width: 44px;
 		height: 44px;
+	}
+	.app-card-copy {
+		align-self: end;
+	}
+	.app-card p {
+		grid-row: 3;
+	}
+	.app-card-meta {
+		grid-column: 2 / -1;
+		grid-row: 2;
 	}
 }
