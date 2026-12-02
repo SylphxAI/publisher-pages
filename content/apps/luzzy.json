@@ -15,6 +15,7 @@
 		"pt-BR": "Prática de conversação",
 		"zh-Hans": "口语练习"
 	},
+	"catalog": { "group": "aiVoice", "platforms": ["web"] },
 	"tagline": {
 		"en": "AI exam prep and real-time voice coach for IELTS, TOEFL, and PTE with instant band-score feedback.",
 		"zh-Hant": "用 AI 備考 IELTS、TOEFL 及 PTE，跟即時語音教練練習，完成後即看評分回饋。",
@@ -32,6 +33,6 @@
 		"zh-Hans": "https://luzzy.chat/zh-Hans",
 		"zh-Hant": "https://luzzy.chat/zh-Hant"
 	},
-	"icon": "hub-icon.png",
+	"icon": "hub-icon.svg",
 	"services": ["Hosting", "Data", "Auth", "AI"]
 }

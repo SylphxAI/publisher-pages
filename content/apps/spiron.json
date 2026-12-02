@@ -15,6 +15,7 @@
 		"pt-BR": "Agente de IA",
 		"zh-Hans": "AI 智能体"
 	},
+	"catalog": { "group": "aiVoice", "platforms": ["web"] },
 	"tagline": {
 		"en": "Hand off a job to an AI agent and get the finished work back with proof.",
 		"zh-Hant": "把工作交給 AI 代理，收回成果時有證據可查。",
@@ -30,7 +31,7 @@
 	"externalLocales": {
 		"zh-Hant": "https://spiron.ai/zh-Hant"
 	},
-	"icon": "hub-icon.png",
+	"icon": "hub-icon.svg",
 	"services": ["Hosting", "Data", "AI"],
 	"privacy": {
 		"updated": "2026-10-04",

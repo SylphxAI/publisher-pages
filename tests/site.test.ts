@@ -8,7 +8,8 @@ import { appleAppSiteAssociation, assetLinks } from '../src/render'
 const site = await loadSite()
 const files = await renderSite(site)
 
-/** Structured data is the one script-tag allowed: a data block the browser never runs. */
+/** Structured data is a data block the browser never runs. */
+const catalogScript = '<script src="/apps/_assets/catalog.js" defer></script>'
 const withoutJsonLd = (html: string) =>
 	html.replace(/<script type="application\/ld\+json">[^<]*<\/script>/g, '')
 
@@ -114,7 +115,8 @@ describe('served pages', () => {
 
 	test('content text is escaped', () => {
 		for (const [path, body] of files) {
-			if (path.endsWith('.html')) expect(withoutJsonLd(body)).not.toContain('<script')
+			if (path.endsWith('.html'))
+				expect(withoutJsonLd(body).replace(catalogScript, '')).not.toContain('<script')
 		}
 	})
 })
@@ -237,7 +239,10 @@ describe('content security policy', () => {
 	test('nginx sends a strict policy on every response', () => {
 		expect(policy).not.toBe('')
 		expect(policy).not.toMatch(/unsafe-(inline|eval|hashes)/)
-		expect(directive('script-src')).toEqual(["'none'"])
+		expect(directive('script-src')).toEqual(['$publisher_script_src'])
+		expect(conf.split('map $request_uri $publisher_script_src {')[1]?.split('}')[0]?.trim()).toBe(
+			`default "'none'";\n  ~^/apps(?:/(?:de|es|fr|ja|ko|pt-br|zh-hans|zh-hant))?(?:\\?.*)?$ "'self'";`,
+		)
 		expect(directive('style-src')).toEqual(["'self'"])
 		for (const d of ['object-src', 'base-uri', 'frame-ancestors']) expect(directive(d)).toEqual(["'none'"])
 		// On nginx 1.27 any location-level add_header replaces inherited headers.
@@ -255,9 +260,12 @@ describe('content security policy', () => {
 
 	test('pages carry no inline script, style or event handler', () => {
 		for (const [path, body] of pages) {
+			const catalog = /^apps\/(?:[\w-]+\/)?index\.html$/.test(path) && body.includes('class="directory"')
+			const markup = withoutJsonLd(body)
+			expect(markup.split(catalogScript)).toHaveLength(catalog ? 2 : 1)
 			expect({
 				path,
-				hit: withoutJsonLd(body).match(/<script|<style|\sstyle=|\son[a-z]+=|javascript:/i)?.[0],
+				hit: markup.replace(catalogScript, '').match(/<script|<style|\sstyle=|\son[a-z]+=|javascript:/i)?.[0],
 			}).toEqual({
 				path,
 				hit: undefined,
