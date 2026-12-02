@@ -1,5 +1,5 @@
 /**
- * Page rendering: plain HTML strings, no client JavaScript and no inline
+ * Page rendering: plain HTML strings, one optional catalog script, no inline
  * script or style (the CSP in nginx.conf allows neither). Every URL the
  * pages use sits under a path the site is mounted at on sylphx.com
  * (`/apps` and the two app-link files), so the pages work
@@ -8,6 +8,7 @@
 
 import { BRAND_SHEETS, iconLinks, LOCKUP, LOCKUP_HEIGHT, LOCKUP_WIDTH } from './brand'
 import {
+	APP_GROUPS,
 	type AppContent,
 	PALETTE_KEYS,
 	type Palette,
@@ -79,6 +80,8 @@ interface PageInput {
 	themeSheet?: string
 	/** A wider content column, for landing pages with sections. */
 	wide?: boolean
+	/** Browseable directory with optional client-side discovery. */
+	directory?: boolean
 	/** Social preview image (absolute path under a mounted prefix). */
 	image?: string
 	/** Structured data, written as one `application/ld+json` block (a data block: the CSP has no script). */
@@ -132,6 +135,7 @@ export function page({
 	noindex,
 	themeSheet,
 	wide,
+	directory,
 	image,
 	jsonLd,
 }: PageInput): string {
@@ -177,9 +181,9 @@ export function page({
 		${image ? `<meta property="og:image" content="${publisher.site}${image}">\n\t\t` : ''}<meta name="color-scheme" content="light dark">
 		<link rel="stylesheet" href="${BRAND_SHEETS.tokens}">
 		<link rel="stylesheet" href="${BRAND_SHEETS.fonts}">
-		<link rel="stylesheet" href="${ASSET_PREFIX}/site.css">${themeSheet ? `\n\t\t<link rel="stylesheet" href="${themeSheet}">` : ''}${jsonLd ? `\n\t\t<script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>` : ''}
+		<link rel="stylesheet" href="${ASSET_PREFIX}/site.css">${themeSheet ? `\n\t\t<link rel="stylesheet" href="${themeSheet}">` : ''}${jsonLd ? `\n\t\t<script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>` : ''}${directory ? `\n\t\t<script src="${ASSET_PREFIX}/catalog.js" defer></script>` : ''}
 	</head>
-	<body>
+	<body${directory ? ' class="directory-page"' : ''}>
 		<a class="skip" href="#main">${copy.skip}</a>
 		<header class="bar">
 			<a class="brand" href="${home}">
@@ -193,7 +197,7 @@ export function page({
 				<nav aria-label="${copy.language}"><ul>${switcher}</ul></nav>
 			</details>
 		</header>
-		<main id="main"${wide ? ' class="wide"' : ''}>
+		<main id="main"${directory ? ' class="directory"' : wide ? ' class="wide"' : ''}>
 ${body}
 		</main>
 		<footer class="foot">
@@ -255,45 +259,95 @@ export function appsIndexJson(apps: AppContent[], publisher: Publisher): string 
 export function appsIndex(apps: AppContent[], tools: Tool[], locale: Locale, publisher: Publisher): string {
 	const copy = HUB[locale]
 	const listed = hubApps(apps)
-	const cards = listed
-		.map((app) => {
-			const { href: destination, language: handoffLanguage } = appDestination(app, publisher, locale)
-			const href = app.external ? destination : new URL(destination).pathname
-			const englishOnly = locale !== 'en' && handoffLanguage === 'en'
-			const id = `app-${app.slug}`
-			const status = app.services?.length
-				? `<small class="app-services">${fill(copy.runsOn, { services: escapeHtml(app.services.join(', ')) })}</small>`
-				: `<span class="tag">${app.availability?.status === 'available' ? copy.available : copy.comingSoon}</span>`
-			const mark = app.icon
-				? `<img class="app-mark" src="${assetUrl(app.slug, app.icon)}" alt="" width="44" height="44">`
-				: ''
-			return `			<li>
-				<a class="app-card" href="${escapeHtml(href)}" aria-labelledby="${id}" aria-describedby="${id}-summary${englishOnly ? ` ${id}-language` : ''}"${(locale !== 'en' && app.external) || englishOnly ? ` hreflang="${handoffLanguage}"` : ''}>
-					<span class="app-card-top">${mark}<span class="app-card-arrow" aria-hidden="true">${app.external ? '↗' : '→'}</span></span>
-					<h2 id="${id}">${escapeHtml(appName(app, locale))}</h2>
-					<p id="${id}-summary">${escapeHtml(app.tagline[locale])}</p>
-					<div class="app-card-meta">${status}${englishOnly ? `<span class="site-language" id="${id}-language">${copy.englishSite}</span>` : ''}</div>
+	const t = (key: keyof typeof HUB.en) => escapeHtml(copy[key])
+	const cards = (openSource: boolean) =>
+		listed
+			.filter((app) => (app.catalog?.group === 'openSource') === openSource)
+			.map((app) => {
+				const catalog = app.catalog
+				if (!catalog || !app.icon)
+					throw new Error(`Listed app ${app.slug} needs catalog metadata and an icon`)
+				const { href: destination, language: handoffLanguage } = appDestination(app, publisher, locale)
+				const href = app.external ? destination : new URL(destination).pathname
+				const englishOnly = locale !== 'en' && handoffLanguage === 'en'
+				const id = `app-${app.slug}`
+				const platform =
+					app.availability?.status === 'coming-soon'
+						? t('comingSoon')
+						: catalog.platforms.map((key) => (key === 'macos' ? 'macOS' : t(key))).join(' · ') ||
+							t('available')
+				return `			<li data-group="${catalog.group}">
+				<a class="app-card" href="${escapeHtml(href)}" aria-labelledby="${id}" aria-describedby="${id}-summary ${id}-platform${englishOnly ? ` ${id}-language` : ''}"${(locale !== 'en' && app.external) || englishOnly ? ` hreflang="${handoffLanguage}"` : ''}>
+					<img class="app-mark" src="${assetUrl(app.slug, app.icon)}" alt="" width="56" height="56" decoding="async">
+					<span class="card-arrow" aria-hidden="true">${app.external ? '↗' : '→'}</span>
+					<div class="app-card-copy">
+						<span class="app-category">${escapeHtml(app.category[locale])}</span>
+						<h3 id="${id}">${escapeHtml(appName(app, locale))}</h3>
+						<p id="${id}-summary">${escapeHtml(app.tagline[locale])}</p>
+					</div>
+					<div class="app-card-meta"><span class="tag" id="${id}-platform">${platform}</span>${englishOnly ? `<span class="site-language" id="${id}-language">${t('englishSite')}</span>` : ''}</div>
 				</a>
 			</li>`
-		})
-		.join('\n')
+			})
+			.join('\n')
 	const toolList = tools
 		.map(
-			(tool) =>
-				`\t\t\t\t\t<li><a href="${escapeHtml(tool.url)}">${escapeHtml(tool.name)}</a> — ${escapeHtml(tool.summary[locale])}</li>`,
+			(tool) => `			<li data-group="openSource">
+				<a class="tool-card" href="${escapeHtml(tool.url)}">
+					<h3>${escapeHtml(tool.name)}</h3><span class="card-arrow" aria-hidden="true">↗</span>
+					<p>${escapeHtml(tool.summary[locale])}</p>
+				</a>
+			</li>`,
 		)
 		.join('\n')
-	const body = `\t\t\t<div class="hub-intro">
-				<h1>${copy.title}</h1>
-				<p class="lede">${copy.intro}</p>
+	const pills = (['all', ...APP_GROUPS] as const)
+		.map(
+			(group) =>
+				`<button type="button" value="${group}" aria-pressed="${group === 'all'}">${t(group)}</button>`,
+		)
+		.join('')
+	const total = listed.length + tools.length
+	const body = `			<div class="directory-hero">
+				<div>
+					<h1>${t('title')}</h1>
+					<p class="lede">${t('intro')}</p>
+				</div>
+				<svg class="directory-art" aria-hidden="true" viewBox="0 0 280 150" fill="none">
+					<path d="M0 75H280M140 0v150M0 25H280M0 125H280M40 0v150M90 0v150M190 0v150M240 0v150" stroke="currentColor" opacity=".17"/>
+					<circle cx="140" cy="75" r="60" stroke="currentColor" opacity=".4"/>
+					<path d="M140 15c0 34 26 60 60 60-34 0-60 26-60 60 0-34-26-60-60-60 34 0 60-26 60-60Z" fill="currentColor"/>
+					<circle cx="40" cy="75" r="5" fill="currentColor"/><circle cx="240" cy="75" r="5" fill="currentColor"/>
+				</svg>
 			</div>
-			<ul class="app-grid">
-${cards}
-			</ul>
-			<section class="block also-from">
-				<h2>${copy.toolsTitle}</h2>
-				<p class="lede">${copy.toolsIntro}</p>
-				<ul class="list">
+			<div class="directory-browse">
+				<nav class="directory-fallback" aria-label="${t('browse')}">
+					<a href="#catalog-apps">${t('appsTitle')}</a><a href="#catalog-tools">${t('toolsTitle')}</a>
+				</nav>
+				<div class="directory-controls" data-directory-controls inert>
+					<div class="directory-field">
+						<label for="catalog-search" class="visually-hidden">${t('search')}</label>
+						<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="5.75"/><path d="m15 15 4.5 4.5" stroke-linecap="round"/></svg>
+						<input id="catalog-search" type="search" placeholder="${t('search')}" autocomplete="off">
+					</div>
+					<div class="directory-filters" role="group" aria-label="${t('filters')}">${pills}</div>
+					<p class="directory-count" role="status" aria-atomic="true" data-one="${t('resultsOne')}" data-other="${t('resultsOther')}">${fill(total === 1 ? t('resultsOne') : t('resultsOther'), { count: new Intl.NumberFormat(locale).format(total) })}</p>
+				</div>
+			</div>
+			<div class="directory-empty" hidden>
+				<p>${t('noResults')}</p>
+				<button type="button">${t('reset')}</button>
+			</div>
+			<section class="directory-section" id="catalog-apps" aria-labelledby="catalog-apps-title">
+				<h2 id="catalog-apps-title">${t('appsTitle')}</h2>
+				<ul class="app-grid" role="list">
+${cards(false)}
+				</ul>
+			</section>
+			<section class="directory-section directory-tools" id="catalog-tools" aria-labelledby="catalog-tools-title">
+				<h2 id="catalog-tools-title">${t('toolsTitle')}</h2>
+				<p>${t('toolsIntro')}</p>
+				<ul class="tool-grid" role="list">
+${cards(true)}
 ${toolList}
 				</ul>
 			</section>`
@@ -322,7 +376,7 @@ ${toolList}
 		body,
 		publisher,
 		jsonLd,
-		wide: true,
+		directory: true,
 	})
 }
 

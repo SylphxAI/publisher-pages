@@ -12,6 +12,7 @@
 		"pt-BR": "Karaokê",
 		"zh-Hans": "卡拉 OK"
 	},
+	"catalog": { "group": "aiVoice", "platforms": ["browserExtension"] },
 	"tagline": {
 		"en": "Sing along on YouTube with real-time AI vocal removal on your device and synced lyrics.",
 		"zh-Hant": "在 YouTube 跟唱：即時 AI 人聲消除在你的裝置上完成，歌詞隨音樂同步顯示。",

@@ -75,20 +75,20 @@ describe('/apps/index.json', () => {
 })
 
 describe('hub page', () => {
-	test('has the title, standfirst and one "Runs on" line per entry', () => {
-		expect(hub).toContain('<h1>Built on Sylphx</h1>')
+	test('leads with app outcomes and public platform cues, not service plumbing', () => {
+		expect(hub).toContain('<h1>Find your next app</h1>')
 		expect(hub).toContain('Explore apps for work, play and everyday life.')
-		expect(hub.match(/Runs on: Sylphx /g)?.length).toBe(index.length)
-		for (const entry of index) {
-			expect(hub).toContain(String(entry.summary))
-			expect(hub).toContain(`Runs on: Sylphx ${(entry.services as string[]).join(', ')}`)
-		}
+		expect(hub).not.toMatch(/Runs on:|app-services/)
+		for (const entry of index) expect(hub).toContain(String(entry.summary))
+		expect(hub).toContain('>macOS · iPhone beta</span>')
+		expect(hub).toContain('>Chrome extension</span>')
+		expect(hub).toContain('>Browser extension</span>')
 	})
 
 	test('carries a description, canonical and Open Graph tags', () => {
 		expect(hub).toContain('<link rel="canonical" href="https://sylphx.com/apps">')
 		expect(hub).toMatch(/<meta name="description" content="[^"]{60,}">/)
-		expect(hub).toContain('<meta property="og:title" content="Built on Sylphx · Sylphx">')
+		expect(hub).toContain('<meta property="og:title" content="Find your next app · Sylphx">')
 		expect(hub).toContain('<meta property="og:url" content="https://sylphx.com/apps">')
 	})
 
@@ -105,8 +105,8 @@ describe('hub page', () => {
 
 	test('the Traditional Chinese twin lists the same apps', () => {
 		const zh = files.get('apps/zh-hant/index.html') ?? ''
-		expect(zh).toContain('以 Sylphx 打造的產品')
-		expect(zh.match(/運行於：Sylphx /g)?.length).toBe(index.length)
+		expect(zh).toContain('找到適合你的應用程式')
+		expect(zh).not.toContain('運行於：Sylphx')
 		expect(zh.match(/<a class="app-card"/g)?.length).toBe(hubApps(site.apps).length)
 	})
 })
@@ -121,7 +121,7 @@ test('every card has a local product mark, one full-card link and a unique headi
 		expect(page.match(/class="app-card"/g)).toHaveLength(hubApps(site.apps).length)
 		for (const app of hubApps(site.apps)) {
 			const html = card(page, app.slug)
-			expect(html).toContain(`<h2 id="app-${app.slug}">`)
+			expect(html).toContain(`<h3 id="app-${app.slug}">`)
 			expect(html).toContain(`class="app-mark" src="/apps/_assets/${app.slug}/${app.icon}" alt=""`)
 			expect(html.match(/<a /g)).toHaveLength(1)
 		}
@@ -167,8 +167,8 @@ test('Number Grove links to the local landing, marked coming soon and with no se
 	] as const) {
 		const html = card(page, 'number-grove')
 		expect(html).toContain(`href="${href}"`)
-		expect(html).toContain(`>${name}</h2>`)
-		expect(html).toContain(`<span class="tag">${status}</span>`)
+		expect(html).toContain(`>${name}</h3>`)
+		expect(html).toContain(`id="app-number-grove-platform">${status}</span>`)
 		expect(html).not.toMatch(/app-services|apps\.apple\.com|play\.google\.com/)
 	}
 	expect(hubApps(site.apps).at(-1)?.slug).toBe('number-grove')
@@ -181,7 +181,7 @@ test('Pixzy cleans up Google Photos and restores photos; product photography bel
 	expect(String(pixzy?.summary)).toContain('Google Photos on-device')
 	expect(String(pixzy?.summary)).toContain('AI HD photo restore')
 	for (const page of [hub, zhHub]) {
-		expect(card(page, 'pixzy')).toContain('>Pixzy</h2>')
+		expect(card(page, 'pixzy')).toContain('>Pixzy</h3>')
 		expect(card(page, 'pixzy')).toContain('Google')
 	}
 	expect(card(zhHub, 'pixzy')).toContain('AI 高清相片修復')
@@ -218,6 +218,15 @@ describe('services field', () => {
 			'must not include repository provenance',
 		)
 	})
+	test('rejects invalid directory group and platform metadata', () => {
+		expect(() =>
+			validateApp({ ...base, catalog: { group: 'unknown', platforms: [] } }, 'content/apps/x.json'),
+		).toThrow('invalid catalog group')
+		expect(() =>
+			validateApp({ ...base, catalog: { group: 'aiVoice', platforms: ['unknown'] } }, 'content/apps/x.json'),
+		).toThrow('unknown catalog platform')
+	})
+
 	test('accepts known services', () => {
 		expect(validateApp({ ...base, services: ['Hosting', 'AI'] }, 'content/apps/x.json').services).toEqual([
 			'Hosting',
@@ -226,22 +235,22 @@ describe('services field', () => {
 	})
 })
 
-describe('Also from Sylphx', () => {
+describe('Open-source tools', () => {
 	const zh = files.get('apps/zh-hant/index.html') ?? ''
 	test('lists each open-source developer tool with its link, in both languages', () => {
-		expect(hub).toContain('<h2>Also from Sylphx</h2>')
-		expect(zh).toContain('<h2>Sylphx 的其他產品</h2>')
+		expect(hub).toContain('<h2 id="catalog-tools-title">Open-source tools</h2>')
+		expect(zh).toContain('<h2 id="catalog-tools-title">開放原始碼工具</h2>')
 		for (const name of ['anymd', 'repomap', 'lockdocs', 'firestore_odm']) {
-			expect(hub).toContain(`>${name}</a> — `)
-			expect(zh).toContain(`>${name}</a> — `)
+			expect(hub).toContain(`>${name}</h3>`)
+			expect(zh).toContain(`>${name}</h3>`)
 		}
 		expect(hub).toContain('href="https://sylphxai.github.io/anymd/"')
 		expect(hub).toContain('href="https://github.com/SylphxAI/lockdocs"')
 	})
 	test('names no internal agent tooling', () => {
 		for (const name of ['anyagents', 'skills', 'mcp-kit']) {
-			expect(hub).not.toContain(`>${name}</a> — `)
-			expect(zh).not.toContain(`>${name}</a> — `)
+			expect(hub).not.toContain(`>${name}</h3>`)
+			expect(zh).not.toContain(`>${name}</h3>`)
 		}
 		expect(hub.toLowerCase()).not.toContain('anyagents')
 	})
@@ -253,7 +262,7 @@ describe('Also from Sylphx', () => {
 			expect(hub.split(`href="${en}"`).length - 1).toBe(1)
 			expect(zh.split(`href="${hk}"`).length - 1).toBe(1)
 		}
-		expect(hub).not.toContain('>Google Photos Delete Tool</a> — ')
+		expect(hub).not.toContain('>Google Photos Delete Tool</h3>')
 		expect(hub).not.toContain('>Pixzy</a> — ')
 		expect(hub).not.toContain('>Mark</a> — ')
 	})

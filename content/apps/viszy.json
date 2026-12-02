@@ -15,6 +15,7 @@
 		"pt-BR": "Ferramentas para lojistas",
 		"zh-Hans": "卖家工具"
 	},
+	"catalog": { "group": "productivityMedia", "platforms": ["web"] },
 	"tagline": {
 		"en": "Turn one photo into product images and promo videos for your shop.",
 		"zh-Hant": "用一張相片，為網店製作商品圖和宣傳短片。",
@@ -35,7 +36,7 @@
 		"ko": "https://viszy.ai/ko",
 		"zh-Hant": "https://viszy.ai/zh-TW"
 	},
-	"icon": "hub-icon.png",
+	"icon": "hub-icon.svg",
 	"services": ["Hosting", "Data"],
 	"privacy": {
 		"updated": "2026-10-01",

@@ -2,7 +2,7 @@
 
 # publisher-pages
 
-The Sylphx publisher pages on `sylphx.com`: the "Built on Sylphx" apps index,
+The Sylphx publisher pages on `sylphx.com`: the app directory,
 one landing, privacy, terms and support page per app, and
 the universal-link and app-link files.
 
@@ -11,7 +11,7 @@ the universal-link and app-link files.
 - Discovery loop and measurement boundaries: [docs/growth.md](docs/growth.md)
 - Product sites, one project and one site per product: [docs/product-sites.md](docs/product-sites.md)
 
-The tools under “Also from Sylphx” are separate JSON files in
+The tools under “Open-source tools” are separate JSON files in
 `content/tools/`. Each contains a name, an HTTPS URL and a summary in
 each catalog language. The hub reads the files in filename order;
 adding a tool does not require editing a list.
@@ -20,7 +20,7 @@ adding a tool does not require editing a list.
 
 | Path on sylphx.com | Page |
 |---|---|
-| `/apps` | Hub, "Built on Sylphx": one card per app that runs on Sylphx, then the apps Sylphx publishes here that are still coming |
+| `/apps` | Browsable directory of eligible Sylphx apps and open-source tools |
 | `/apps/{locale}` | Localized catalog: `de`, `es`, `fr`, `ja`, `ko`, `pt-br`, `zh-hans`, `zh-hant`; `/apps` is English and x-default |
 | `/apps/index.json` | The apps that run on Sylphx as `[{slug, name, url, summary, services}]`, cached one hour; public, credential-free browser reads |
 | `/apps/{app}` | App landing page |
@@ -45,13 +45,11 @@ the stylesheet is at `/apps/_assets/site.css`. Locale segments and `_assets` are
 
 An app is listed on `/apps` and in `/apps/index.json` when its JSON has
 `services` and is not marked `coming-soon`. The services it runs on are proven by the `sylphx.toml` in its
-repository and a public URL that answers 200. Its card says "Runs on: Sylphx
-…". An app with its own site sets `external` and gets a card that points there; its name and
-one-liner (`tagline`) are its own, never Sylphx-branded.
+repository and a public URL that answers 200. Services stay in the machine catalog, not on the card. The directory uses the app’s localized category, public platforms and outcome (`tagline`). An app with its own site sets `external` and gets a card that points there.
 
 An app whose landing is on this site but whose `sylphx.toml` declares no
 service yet (Number Grove) gets a card after those, tagged with its
-`availability` ("Coming soon") and no "Runs on" line. It stays out of
+`availability` ("Coming soon"). It stays out of
 `/apps/index.json`, which sylphx.com's home page shows as products running on
 the platform. An external app without `services` is not listed.
 Standalone sites also read this same catalog for “More by Sylphx”; use a
@@ -68,7 +66,7 @@ and the `AppContent` type in [src/content.ts](src/content.ts). Submit updates to
 `content/apps/{slug}.json` by pull request. Keep repository provenance out of
 the public payload; Git history records the change.
 
-- Categories and summaries have all nine catalog languages. Names use the English brand
+- Categories and summaries have all nine catalog languages. Listed apps need a local `icon` and `catalog` with a filter group and verified public platforms. Names use the English brand
   name unless an edition supplies a localized one. App landing, support and policy prose
   have separate full English and Traditional Chinese editions. The build rejects missing translations.
 - An app with its own website sets `external` to that URL: it gets a card on
@@ -123,11 +121,14 @@ the shared allow-list; chat messages go through Notify.
 `sylphx.toml` deploys it on Sylphx Hosting.
 
 `nginx.conf` sends a strict Content Security Policy on every response:
-`default-src 'none'; script-src 'none'; style-src 'self'`, images from the
-site and from Mark, fonts from the site, and no `'unsafe-inline'` or
-`'unsafe-eval'`. Pages therefore carry no inline script, `<style>`, `style=`
-attribute or event handler; `bun run check` fails if one appears or if a page
-loads an image from an origin the policy does not list.
+`default-src 'none'; style-src 'self'`, with `script-src 'none'` except on
+the nine catalog routes, where one local deferred script adds search and
+category filters. All listings and section links work without JavaScript. No
+inline script, `<style>`, `style=` attribute or event handler is permitted.
+
+`bun run test:browser` checks the running nginx site at `localhost:8080` (or
+`CATALOG_ORIGIN`). Use `bunx playwright-core install --no-shell chromium`,
+or set `CHROMIUM_PATH` to an installed Chromium binary.
 
 ## The publisher's look
 

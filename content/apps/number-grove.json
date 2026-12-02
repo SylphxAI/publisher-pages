@@ -16,6 +16,7 @@
 		"pt-BR": "Educação, de 3 a 7 anos",
 		"zh-Hans": "启蒙教育 · 3 至 7 岁"
 	},
+	"catalog": { "group": "gamesLearning", "platforms": [] },
 	"tagline": {
 		"en": "Count, compare and recognise numbers in short games for ages 3 to 7. Their garden grows as they play.",
 		"zh-Hant": "讓三至七歲孩子透過小遊戲學數數、比較多少和認數字。孩子邊玩，花園邊長大。",

@@ -15,6 +15,7 @@
 		"pt-BR": "Ferramentas para desenvolvedores",
 		"zh-Hans": "开发者工具"
 	},
+	"catalog": { "group": "openSource", "platforms": ["web"] },
 	"tagline": {
 		"en": "Create README banners, badges and GitHub stats cards from one URL.",
 		"zh-Hant": "用一個網址製作 README 橫幅、徽章和 GitHub 統計卡。",
@@ -27,7 +28,7 @@
 		"zh-Hans": "只需一个网址，即可生成 README 横幅、徽章和 GitHub 统计卡片。"
 	},
 	"external": "https://mark.sylphx.com",
-	"icon": "hub-icon.png",
+	"icon": "hub-icon.svg",
 	"services": ["Hosting"],
 	"privacy": {
 		"updated": "2026-10-08",

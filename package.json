@@ -7,12 +7,15 @@
 		"check:public": "bun scripts/check-public-artifacts.ts",
 		"check:english": "bun scripts/check-global-english.ts",
 		"test": "bun test",
+		"test:browser": "bun tests/catalog.browser.ts",
 		"check": "biome check . && tsc --noEmit && bun test",
 		"serve": "bun run build && docker build -t publisher-pages . && docker run --rm -p 8080:8080 publisher-pages"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.2.4",
 		"@types/bun": "1.2.22",
-		"typescript": "5.9.2"
+		"playwright-core": "1.65.2",
+		"typescript": "5.9.2",
+		"web-vitals": "5.2.0"
 	}
 }

@@ -15,6 +15,7 @@
 		"pt-BR": "Desafios diários",
 		"zh-Hans": "每日谜题"
 	},
+	"catalog": { "group": "gamesLearning", "platforms": ["web"] },
 	"tagline": {
 		"en": "19 ad-free daily word, logic, and number puzzles — one clean grid, zero pop-ups.",
 		"zh-Hant": "每日 19 款無廣告文字、邏輯及數字謎題，集中在同一版面，沒有彈出視窗。",
@@ -34,6 +35,6 @@
 		"zh-Hans": "https://tryit.fun/zh-CN",
 		"zh-Hant": "https://tryit.fun/zh-HK"
 	},
-	"icon": "hub-icon.png",
+	"icon": "hub-icon.svg",
 	"services": ["Hosting", "Data", "Auth"]
 }

@@ -16,6 +16,7 @@
 		"pt-BR": "Produtividade",
 		"zh-Hans": "效率工具"
 	},
+	"catalog": { "group": "aiVoice", "platforms": ["macos", "iphoneBeta"] },
 	"tagline": {
 		"en": "Dictate in 50+ languages on Mac and insert polished text at your cursor, without the filler. iPhone is in beta.",
 		"zh-Hant": "在 Mac 上用 50 多種語言語音輸入，包括粵語和普通話。自動去除多餘的語氣詞，將整理好的文字直接插入游標位置。 iPhone 版正在測試中。",
@@ -31,7 +32,7 @@
 	"externalLocales": {
 		"zh-Hant": "https://tachyn.ai/zh-hk"
 	},
-	"icon": "hub-icon.png",
+	"icon": "hub-icon.svg",
 	"services": ["Hosting", "Data", "Auth", "AI"],
 	"privacy": {
 		"updated": "2026-10-08",

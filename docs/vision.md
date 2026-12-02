@@ -5,8 +5,8 @@
 Every app Sylphx publishes has a public home at `sylphx.com/apps/{app}`: a
 landing page, privacy policy, terms of use and support page, in English and
 Traditional Chinese, plus the universal-link and app-link files its store
-builds need. The `/apps` index presents them as "Built on Sylphx" and is linked
-from the sylphx.com footer, not the platform navigation.
+builds need. The `/apps` directory helps visitors discover Sylphx apps and
+open-source tools. It is linked from the sylphx.com footer.
 
 Why: stores require public legal and support URLs, and a store-first app should
 not need a domain of its own. An app that has its own website gets a card that

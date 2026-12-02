@@ -28,6 +28,10 @@ export const PLATFORM_SERVICES = [
 ] as const
 export type PlatformService = (typeof PLATFORM_SERVICES)[number]
 
+export const APP_GROUPS = ['aiVoice', 'productivityMedia', 'gamesLearning', 'openSource'] as const
+const CATALOG_PLATFORMS = ['web', 'browserExtension', 'extension', 'macos', 'iphoneBeta'] as const
+type CatalogPlatform = (typeof CATALOG_PLATFORMS)[number]
+
 /** An open-source tool listed on the apps hub. */
 export interface Tool {
 	name: string
@@ -92,6 +96,8 @@ export interface AppContent {
 	name: { en: string } & Partial<LocalizedText>
 	category: LocalizedText
 	tagline: LocalizedText
+	/** Public directory classification, independent of the platform services contract. */
+	catalog?: { group: (typeof APP_GROUPS)[number]; platforms: CatalogPlatform[] }
 	/** An app with its own site: the index links there. */
 	external?: string
 	/** Verified localized landings on the product site, when published. */
@@ -237,6 +243,14 @@ export function validateApp(raw: unknown, file: string): AppContent {
 			if (!PLATFORM_SERVICES.includes(service)) fail(file, `unknown platform service: ${service}`)
 		}
 		if (new Set(app.services).size !== app.services.length) fail(file, 'services repeat')
+	}
+	if (app.catalog !== undefined) {
+		if (!APP_GROUPS.includes(app.catalog?.group)) fail(file, 'invalid catalog group')
+		const platforms = list(app.catalog.platforms, `${file} catalog platforms`, (platform, at) => {
+			if (!CATALOG_PLATFORMS.includes(platform as CatalogPlatform)) fail(at, 'unknown catalog platform')
+			return platform
+		})
+		if (new Set(platforms).size !== platforms.length) fail(file, 'catalog platforms repeat')
 	}
 	if (app.icon !== undefined) asset(app.icon, `${file} icon`)
 	if (app.external !== undefined) url(app.external, `${file} external`)
