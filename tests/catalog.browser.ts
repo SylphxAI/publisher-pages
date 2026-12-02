@@ -7,6 +7,7 @@ import { LOCALES, localeSegment } from '../src/locales'
 
 const origin = process.env.CATALOG_ORIGIN ?? 'http://localhost:8080'
 const screenshots = process.env.CATALOG_SCREENSHOTS
+const paintBudgetMs = 1000
 const artifact = new URL('web-vitals.iife.js', import.meta.resolve('web-vitals'))
 const vitals = await readFile(artifact, 'utf8')
 const browser = await chromium.launch({
@@ -70,6 +71,12 @@ try {
 			await mkdir(screenshots, { recursive: true })
 			await page.screenshot({ path: join(screenshots, mobile ? 'mobile-after.png' : 'desktop-after.png') })
 		}
+
+		// Chromium stops collecting LCP at the first trusted input. Observe a real
+		// cold-navigation sample before sending keyboard or pointer input.
+		await page.waitForFunction(() => 'LCP' in (window as unknown as { metrics: object }).metrics, undefined, {
+			timeout: paintBudgetMs + 1000,
+		})
 
 		// Real Tab order through native language picker, search and first filter, then activate with Space.
 		await page.keyboard.press('Tab') // skip link
@@ -143,7 +150,7 @@ try {
 				...metrics,
 			}),
 		)
-		assert.ok(metrics.LCP && metrics.LCP < 1000, 'LCP must be measured and < 1000 ms')
+		assert.ok(metrics.LCP && metrics.LCP < paintBudgetMs, 'LCP must be measured and < 1000 ms')
 		assert.ok(metrics.INP !== undefined && metrics.INP < 50, 'INP must be measured and < 50 ms')
 		assert.equal(metrics.CLS, 0)
 		assert.deepEqual(errors, [])
