@@ -205,11 +205,15 @@ describe('services field', () => {
 		category: { en: 'c', 'zh-Hant': 'c' },
 		tagline: { en: 't', 'zh-Hant': 't' },
 		external: 'https://example.com',
-		source: { repo: 'SylphxAI/x', path: 'sylphx.toml' },
 	}
 	test('rejects an unknown or empty list', () => {
 		expect(() => validateApp({ ...base, services: ['Bogus'] }, 'content/apps/x.json')).toThrow(ContentError)
 		expect(() => validateApp({ ...base, services: [] }, 'content/apps/x.json')).toThrow(ContentError)
+	})
+	test('rejects repository provenance in a public content record', () => {
+		expect(() => validateApp({ ...base, source: { repo: 'private/repo' } }, 'content/apps/x.json')).toThrow(
+			'must not include repository provenance',
+		)
 	})
 	test('accepts known services', () => {
 		expect(validateApp({ ...base, services: ['Hosting', 'AI'] }, 'content/apps/x.json').services).toEqual([
