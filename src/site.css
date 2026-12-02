@@ -73,6 +73,53 @@ main {
 .brand img {
 	display: block;
 }
+.language-picker {
+	position: relative;
+	max-width: calc(100% - 112px);
+	font-size: 0.875rem;
+}
+.language-picker summary {
+	min-height: 44px;
+	align-content: center;
+	padding: 4px 10px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--card);
+	cursor: pointer;
+}
+.language-picker summary:focus-visible {
+	outline: 3px solid var(--accent);
+	outline-offset: 2px;
+}
+.language-picker ul {
+	position: absolute;
+	z-index: 1;
+	inset-inline-end: 0;
+	width: max-content;
+	max-width: calc(100vw - 32px);
+	max-height: min(60vh, 30rem);
+	overflow: auto;
+	margin: 6px 0 0;
+	padding: 4px;
+	list-style: none;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--card);
+}
+.language-picker a {
+	display: flex;
+	padding: 4px 12px;
+	border-radius: 5px;
+}
+.language-picker a:is(:hover, :focus-visible, [aria-current]) {
+	background: var(--highlight);
+}
+.language-picker a[aria-current] {
+	font-weight: 600;
+}
+.language-picker a:focus-visible {
+	outline-offset: -3px;
+}
 main {
 	padding-bottom: 48px;
 }
@@ -538,10 +585,10 @@ ul.list > li::before {
 		padding: 0;
 	}
 }
-details {
+.block details {
 	border-bottom: 1px solid var(--line);
 }
-summary {
+.block summary {
 	cursor: pointer;
 	min-height: 44px;
 	display: flex;
@@ -551,20 +598,20 @@ summary {
 	list-style: none;
 	gap: 16px;
 }
-summary::-webkit-details-marker {
+.block summary::-webkit-details-marker {
 	display: none;
 }
-summary::after {
+.block summary::after {
 	content: "+";
 	margin-left: auto;
 	font-size: 1.4rem;
 	font-weight: 400;
 	color: var(--accent-text);
 }
-details[open] > summary::after {
+.block details[open] > summary::after {
 	content: "−";
 }
-summary:focus-visible {
+.block summary:focus-visible {
 	outline: 3px solid var(--accent);
 	outline-offset: 2px;
 	border-radius: 4px;

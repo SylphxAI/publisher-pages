@@ -6,14 +6,37 @@
 	},
 	"category": {
 		"en": "Photo cleanup",
-		"zh-Hant": "相片清理"
+		"zh-Hant": "相片清理",
+		"de": "Fotos aufräumen",
+		"es": "Limpieza de fotos",
+		"fr": "Tri de photos",
+		"ja": "写真整理",
+		"ko": "사진 정리",
+		"pt-BR": "Organização de fotos",
+		"zh-Hans": "照片清理"
 	},
 	"tagline": {
 		"en": "Clean duplicates and blurry shots from Google Photos on-device, plus AI HD photo restore.",
-		"zh-Hant": "在裝置上清理 Google 相簿的重複及模糊相片，另有 AI 高清相片修復。"
+		"zh-Hant": "在裝置上清理 Google 相簿的重複及模糊相片，另有 AI 高清相片修復。",
+		"de": "Entferne doppelte und unscharfe Bilder aus Google Fotos direkt auf deinem Gerät. Mit KI kannst du Fotos in hoher Auflösung wiederherstellen.",
+		"es": "Elimina duplicados y fotos borrosas de Google Fotos desde tu dispositivo. También puedes restaurar imágenes en alta definición con IA.",
+		"fr": "Supprimez les doublons et les photos floues de Google Photos directement sur votre appareil. Restaurez aussi vos images en haute définition grâce à l’IA.",
+		"ja": "Google フォトの重複写真やぼやけた写真を端末上で整理。AI で写真を高画質に復元できます。",
+		"ko": "기기에서 Google 포토의 중복 사진과 흐릿한 사진을 정리하세요. AI로 사진을 고화질로 복원할 수도 있어요.",
+		"pt-BR": "Limpe fotos duplicadas ou borradas do Google Fotos no próprio dispositivo. Use também a IA para restaurar imagens em alta definição.",
+		"zh-Hans": "直接在设备上清理 Google 相册里的重复照片和模糊照片，还能用 AI 修复照片，恢复清晰画质。"
 	},
 	"external": "https://pixzy.ai",
-	"externalZhHant": "https://pixzy.ai/zh-tw/",
+	"externalLocales": {
+		"de": "https://pixzy.ai/de/",
+		"es": "https://pixzy.ai/es/",
+		"fr": "https://pixzy.ai/fr/",
+		"ja": "https://pixzy.ai/ja/",
+		"ko": "https://pixzy.ai/ko/",
+		"pt-BR": "https://pixzy.ai/pt-br/",
+		"zh-Hans": "https://pixzy.ai/zh-cn/",
+		"zh-Hant": "https://pixzy.ai/zh-tw/"
+	},
 	"icon": "hub-icon.png",
 	"services": ["Hosting", "AI"]
 }

@@ -13,7 +13,7 @@ the universal-link and app-link files.
 
 The tools under “Also from Sylphx” are separate JSON files in
 `content/tools/`. Each contains a name, an HTTPS URL and a summary in
-English and Traditional Chinese. The hub reads the files in filename order;
+each catalog language. The hub reads the files in filename order;
 adding a tool does not require editing a list.
 
 ## What it serves
@@ -21,10 +21,11 @@ adding a tool does not require editing a list.
 | Path on sylphx.com | Page |
 |---|---|
 | `/apps` | Hub, "Built on Sylphx": one card per app that runs on Sylphx, then the apps Sylphx publishes here that are still coming |
+| `/apps/{locale}` | Localized catalog: `de`, `es`, `fr`, `ja`, `ko`, `pt-br`, `zh-hans`, `zh-hant`; `/apps` is English and x-default |
 | `/apps/index.json` | The apps that run on Sylphx as `[{slug, name, url, summary, services}]`, cached one hour; public, credential-free browser reads |
 | `/apps/{app}` | App landing page |
 | `/apps/{app}/privacy`, `/apps/{app}/terms`, `/apps/{app}/support` | Privacy policy, terms of use and support page |
-| `/apps/zh-hant/…` | The same pages in Traditional Chinese |
+| `/apps/zh-hant/…` | Standalone landing, privacy, terms and support in Traditional Chinese |
 | `/apps/puzzled`, `/apps/puzzled/{privacy,terms,support}` and their `zh-hant` twins | 301 to the same page on `tryit.fun`: Puzzled is now Tryit, on its own site |
 | `/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json` | Universal Links and Android App Links for the app paths |
 
@@ -38,8 +39,7 @@ prefixes beside that host's catch-all. Everything else on the host, including
 `/open-source`, `/zh-hant` and the rest of `/.well-known`, belongs to the
 platform site. Product text lives here, not in the shared platform. All page
 URLs stay inside the mounted paths: language twins sit under each prefix and
-the stylesheet is at `/apps/_assets/site.css`. The app slugs `zh-hant` and
-`_assets` are reserved.
+the stylesheet is at `/apps/_assets/site.css`. Locale segments and `_assets` are reserved as app slugs.
 
 ## The hub
 
@@ -68,9 +68,13 @@ and the `AppContent` type in [src/content.ts](src/content.ts). Submit updates to
 `content/apps/{slug}.json` by pull request. Keep repository provenance out of
 the public payload; Git history records the change.
 
-- Every text field has `en` and `zh-Hant`. The build fails on a missing one.
+- Categories and summaries have all nine catalog languages. Names use the English brand
+  name unless an edition supplies a localized one. App landing, support and policy prose
+  have separate full English and Traditional Chinese editions. The build rejects missing translations.
 - An app with its own website sets `external` to that URL: it gets a card on
-  `/apps` that links out. If the app also needs bilingual publisher pages, set
+  `/apps` that links out. Set `externalLocales` for verified alternate destinations on the same
+  product site. The catalog labels English handoffs when no localized destination is available.
+  If the app also needs bilingual publisher pages, set
   `publisherPages` with the product’s official privacy and terms URLs in each
   locale. The publisher privacy page links to the full product policy, and the
   publisher terms page sends readers to the product terms rather than copying them.
@@ -102,8 +106,9 @@ the public payload; Git history records the change.
 
 ```bash
 bun install          # bootstrap
-bun run build        # write and scan dist/ for public disclosure violations
-bun run check:public # re-scan an existing dist/
+bun run build        # write dist/ and run both artifact scans
+bun run check:public # re-scan all files for disclosure violations
+bun run check:english # re-scan the default English HTML and JSON for regional copy
 bun run check        # lint, type check, tests
 ```
 
