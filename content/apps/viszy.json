@@ -36,7 +36,7 @@
 		"ko": "https://viszy.ai/ko",
 		"zh-Hant": "https://viszy.ai/zh-TW"
 	},
-	"icon": "hub-icon.svg",
+	"icon": "hub-icon.png",
 	"services": ["Hosting", "Data"],
 	"privacy": {
 		"updated": "2026-10-01",

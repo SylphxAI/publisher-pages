@@ -15,7 +15,7 @@
 		"pt-BR": "Organização de fotos",
 		"zh-Hans": "照片清理"
 	},
-	"catalog": { "group": "productivityMedia", "platforms": ["extension"] },
+	"catalog": { "group": "productivityMedia", "platforms": ["webStudio"] },
 	"tagline": {
 		"en": "Clean duplicates and blurry shots from Google Photos on-device, plus AI HD photo restore.",
 		"zh-Hant": "在裝置上清理 Google 相簿的重複及模糊相片，另有 AI 高清相片修復。",
@@ -38,6 +38,6 @@
 		"zh-Hans": "https://pixzy.ai/zh-cn/",
 		"zh-Hant": "https://pixzy.ai/zh-tw/"
 	},
-	"icon": "hub-icon.svg",
+	"icon": "hub-icon.png",
 	"services": ["Hosting", "AI"]
 }

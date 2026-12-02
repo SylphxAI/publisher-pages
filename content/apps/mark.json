@@ -28,7 +28,7 @@
 		"zh-Hans": "只需一个网址，即可生成 README 横幅、徽章和 GitHub 统计卡片。"
 	},
 	"external": "https://mark.sylphx.com",
-	"icon": "hub-icon.svg",
+	"icon": "hub-icon.png",
 	"services": ["Hosting"],
 	"privacy": {
 		"updated": "2026-10-08",

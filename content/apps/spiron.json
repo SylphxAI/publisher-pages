@@ -31,7 +31,7 @@
 	"externalLocales": {
 		"zh-Hant": "https://spiron.ai/zh-Hant"
 	},
-	"icon": "hub-icon.svg",
+	"icon": "hub-icon.png",
 	"services": ["Hosting", "Data", "AI"],
 	"privacy": {
 		"updated": "2026-10-04",

@@ -66,7 +66,7 @@ and the `AppContent` type in [src/content.ts](src/content.ts). Submit updates to
 `content/apps/{slug}.json` by pull request. Keep repository provenance out of
 the public payload; Git history records the change.
 
-- Categories and summaries have all nine catalog languages. Listed apps need a local `icon` and `catalog` with a filter group and verified public platforms. Names use the English brand
+- Categories and summaries have all nine catalog languages. Use the official local `icon` and set `catalog` with a filter group and verified public access modes. A demo or web studio is not proof of an installable app. Names use the English brand
   name unless an edition supplies a localized one. App landing, support and policy prose
   have separate full English and Traditional Chinese editions. The build rejects missing translations.
 - An app with its own website sets `external` to that URL: it gets a card on

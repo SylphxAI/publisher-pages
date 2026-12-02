@@ -33,6 +33,6 @@
 		"zh-Hans": "https://luzzy.chat/zh-Hans",
 		"zh-Hant": "https://luzzy.chat/zh-Hant"
 	},
-	"icon": "hub-icon.svg",
+	"icon": "hub-icon.png",
 	"services": ["Hosting", "Data", "Auth", "AI"]
 }

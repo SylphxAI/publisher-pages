@@ -32,7 +32,7 @@
 	"externalLocales": {
 		"zh-Hant": "https://tachyn.ai/zh-hk"
 	},
-	"icon": "hub-icon.svg",
+	"icon": "hub-icon.png",
 	"services": ["Hosting", "Data", "Auth", "AI"],
 	"privacy": {
 		"updated": "2026-10-08",
