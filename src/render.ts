@@ -181,7 +181,7 @@ export function page({
 		${image ? `<meta property="og:image" content="${publisher.site}${image}">\n\t\t` : ''}<meta name="color-scheme" content="light dark">
 		<link rel="stylesheet" href="${BRAND_SHEETS.tokens}">
 		<link rel="stylesheet" href="${BRAND_SHEETS.fonts}">
-		<link rel="stylesheet" href="${ASSET_PREFIX}/site.css">${themeSheet ? `\n\t\t<link rel="stylesheet" href="${themeSheet}">` : ''}${jsonLd ? `\n\t\t<script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>` : ''}${directory ? `\n\t\t<script src="${ASSET_PREFIX}/catalog.js" defer></script>` : ''}
+		<link rel="stylesheet" href="${ASSET_PREFIX}/site.css">${directory ? `\n\t\t<link rel="stylesheet" href="${ASSET_PREFIX}/directory.css">` : ''}${themeSheet ? `\n\t\t<link rel="stylesheet" href="${themeSheet}">` : ''}${jsonLd ? `\n\t\t<script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>` : ''}${directory ? `\n\t\t<script src="${ASSET_PREFIX}/catalog.js" defer></script>` : ''}
 	</head>
 	<body${directory ? ' class="directory-page"' : ''}>
 		<a class="skip" href="#main">${copy.skip}</a>
@@ -274,18 +274,16 @@ export function appsIndex(apps: AppContent[], tools: Tool[], locale: Locale, pub
 				const platform =
 					app.availability?.status === 'coming-soon'
 						? t('comingSoon')
-						: catalog.platforms.map((key) => (key === 'macos' ? 'macOS' : t(key))).join(' · ') ||
-							t('available')
+						: catalog.platforms.map((key) => (key === 'macos' ? 'macOS' : t(key))).join(' · ')
 				return `			<li data-group="${catalog.group}">
 				<a class="app-card" href="${escapeHtml(href)}" aria-labelledby="${id}" aria-describedby="${id}-summary ${id}-platform${englishOnly ? ` ${id}-language` : ''}"${(locale !== 'en' && app.external) || englishOnly ? ` hreflang="${handoffLanguage}"` : ''}>
-					<img class="app-mark" src="${assetUrl(app.slug, app.icon)}" alt="" width="56" height="56" decoding="async">
+					<img class="app-mark" src="${assetUrl(app.slug, app.icon)}" alt="" width="48" height="48" decoding="async">
 					<span class="card-arrow" aria-hidden="true">${app.external ? '↗' : '→'}</span>
 					<div class="app-card-copy">
-						<span class="app-category">${escapeHtml(app.category[locale])}</span>
 						<h3 id="${id}">${escapeHtml(appName(app, locale))}</h3>
-						<p id="${id}-summary">${escapeHtml(app.tagline[locale])}</p>
+						<div class="app-card-meta"><span class="app-category">${escapeHtml(app.category[locale])}</span><span class="tag" id="${id}-platform">${platform}</span>${englishOnly ? `<span class="site-language" id="${id}-language">${t('englishSite')}</span>` : ''}</div>
 					</div>
-					<div class="app-card-meta"><span class="tag" id="${id}-platform">${platform}</span>${englishOnly ? `<span class="site-language" id="${id}-language">${t('englishSite')}</span>` : ''}</div>
+					<p id="${id}-summary">${escapeHtml(app.tagline[locale])}</p>
 				</a>
 			</li>`
 			})
@@ -307,18 +305,10 @@ export function appsIndex(apps: AppContent[], tools: Tool[], locale: Locale, pub
 		)
 		.join('')
 	const total = listed.length + tools.length
-	const body = `			<div class="directory-hero">
-				<div>
-					<h1>${t('title')}</h1>
-					<p class="lede">${t('intro')}</p>
-				</div>
-				<svg class="directory-art" aria-hidden="true" viewBox="0 0 280 150" fill="none">
-					<path d="M0 75H280M140 0v150M0 25H280M0 125H280M40 0v150M90 0v150M190 0v150M240 0v150" stroke="currentColor" opacity=".17"/>
-					<circle cx="140" cy="75" r="60" stroke="currentColor" opacity=".4"/>
-					<path d="M140 15c0 34 26 60 60 60-34 0-60 26-60 60 0-34-26-60-60-60 34 0 60-26 60-60Z" fill="currentColor"/>
-					<circle cx="40" cy="75" r="5" fill="currentColor"/><circle cx="240" cy="75" r="5" fill="currentColor"/>
-				</svg>
-			</div>
+	const body = `			<header class="directory-heading">
+				<h1>${t('title')}</h1>
+				<p class="lede">${t('intro')}</p>
+			</header>
 			<div class="directory-browse">
 				<nav class="directory-fallback" aria-label="${t('browse')}">
 					<a href="#catalog-apps">${t('appsTitle')}</a><a href="#catalog-tools">${t('toolsTitle')}</a>

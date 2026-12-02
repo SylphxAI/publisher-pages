@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test'
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { loadSite, renderSite } from '../src/build'
 import { PLATFORM_SERVICES, validateApp } from '../src/content'
-import { APP_LOCALES } from '../src/locales'
+import { HUB } from '../src/hub-strings'
+import { APP_LOCALES, LOCALES, localeSegment } from '../src/locales'
 import { hubApps, runsOnSylphx } from '../src/render'
 
 const site = await loadSite()
@@ -80,9 +82,7 @@ describe('hub page', () => {
 		expect(hub).toContain('Explore apps for work, play and everyday life.')
 		expect(hub).not.toMatch(/Runs on:|app-services/)
 		for (const entry of index) expect(hub).toContain(String(entry.summary))
-		expect(hub).toContain('>macOS · iPhone beta</span>')
-		expect(hub).toContain('>Chrome extension</span>')
-		expect(hub).toContain('>Browser extension</span>')
+		expect(hub).not.toContain('directory-art')
 	})
 
 	test('carries a description, canonical and Open Graph tags', () => {
@@ -125,6 +125,49 @@ test('every card has a local product mark, one full-card link and a unique headi
 			expect(html).toContain(`class="app-mark" src="/apps/_assets/${app.slug}/${app.icon}" alt=""`)
 			expect(html.match(/<a /g)).toHaveLength(1)
 		}
+	}
+})
+
+test('all locales show only verified access modes, distinguishing previews from released apps', () => {
+	for (const locale of LOCALES) {
+		const slug = localeSegment(locale)
+		const page = files.get(slug ? `apps/${slug}/index.html` : 'apps/index.html') ?? ''
+		const copy = HUB[locale]
+		for (const [app, label] of Object.entries({
+			karozy: copy.webDemo,
+			luzzy: copy.web,
+			mark: copy.web,
+			'number-grove': copy.comingSoon,
+			pixzy: copy.webStudio,
+			spiron: copy.web,
+			tachyn: `macOS · ${copy.iphoneBeta}`,
+			tryit: copy.web,
+			viszy: copy.web,
+		}))
+			expect(card(page, app)).toContain(`id="app-${app}-platform">${label}</span>`)
+	}
+})
+
+// Brand artwork approved for the directory. Future identity changes update the bytes and this receipt together.
+test('all nine brand marks retain the approved publisher artwork', () => {
+	const approved = Object.fromEntries(
+		`f8eff4808bc2c1433876fccae853f1c47cf70b143c4fa0e416401fa72264154a  karozy/icon.svg
+09a4d273c9446ae0f07169fcac9a12937a74e4fb9d400f4cf3c905282fe09cda  luzzy/hub-icon.png
+bd06f725c92a2007200894b4151b436b4b73a78c5104b25b16ea577eb9200703  mark/hub-icon.png
+1e721c2b9862e2b905074ba2eb805d44952228a51ef2cc9a3302aeca93848ea8  number-grove/icon.svg
+5d05e8e1bc8a5e719a62d5519944a2d395a3a2dc37f06a360b9a082840f74b9b  pixzy/hub-icon.png
+b730531c837adc0eb8b873cd688dbfe2d0387e17422a0bab1fdefa617fc55f92  spiron/hub-icon.png
+a5459b5ac0add43404213168b257d7786b781b7a84e65bd9f1def72ff393e0f8  tachyn/hub-icon.png
+73e7abd9e93ddc9707203ecda5e467f315bd2f48a8edd7c9387869033a28278c  tryit/hub-icon.png
+33f1c3d3e7978f7d6107cdf199c0d7c6fb91c6f8c27901f77336c0e22fd6a094  viszy/hub-icon.png`
+			.trim()
+			.split('\n')
+			.map((line) => line.split(/\s+/).reverse()),
+	)
+	for (const app of hubApps(site.apps)) {
+		const path = `${app.slug}/${app.icon}`
+		const bytes = readFileSync(join(site.contentDir, 'apps', path))
+		expect(createHash('sha256').update(bytes).digest('hex'), path).toBe(approved[path])
 	}
 })
 
@@ -225,6 +268,12 @@ describe('services field', () => {
 		expect(() =>
 			validateApp({ ...base, catalog: { group: 'aiVoice', platforms: ['unknown'] } }, 'content/apps/x.json'),
 		).toThrow('unknown catalog platform')
+	})
+
+	test('does not imply availability when an active entry has no verified access mode', () => {
+		expect(() =>
+			validateApp({ ...base, catalog: { group: 'aiVoice', platforms: [] } }, 'content/apps/x.json'),
+		).toThrow('expected a verified catalog platform')
 	})
 
 	test('accepts known services', () => {

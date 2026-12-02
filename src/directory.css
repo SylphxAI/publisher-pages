@@ -1,0 +1,322 @@
+/* The directory uses the stable local system face: a cold font swap must not move cards. */
+.directory-page {
+	font-family: system-ui, sans-serif;
+}
+.directory {
+	max-width: 1080px;
+	--catalog-radius: 14px;
+}
+.directory-heading {
+	margin-block: clamp(14px, 2.8vw, 36px) 18px;
+}
+.directory-heading h1 {
+	margin: 0;
+	font-size: clamp(2.05rem, 3.8vw, 3.375rem);
+	font-weight: 650;
+	letter-spacing: -0.045em;
+	line-height: 1.08;
+	text-wrap: balance;
+}
+:is(:lang(ja), :lang(ko), :lang(zh)) .directory-heading h1 {
+	letter-spacing: -0.02em;
+}
+.directory-heading .lede {
+	margin: 6px 0 0;
+	max-inline-size: 64ch;
+	font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+	line-height: 1.45;
+}
+.visually-hidden {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+/* Both versions occupy one grid slot. Enhancement only changes visibility, not page geometry. */
+.directory-browse {
+	display: grid;
+}
+.directory-browse > * {
+	grid-area: 1 / 1;
+	min-inline-size: 0;
+}
+.directory-fallback {
+	display: flex;
+	align-content: flex-start;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.directory-controls[inert],
+.directory-browse:has(.directory-controls:not([inert])) .directory-fallback {
+	visibility: hidden;
+}
+.directory-controls {
+	display: grid;
+	gap: 10px 12px;
+	align-items: start;
+}
+.directory-field {
+	position: relative;
+}
+.directory-field svg {
+	position: absolute;
+	inset-inline-start: 14px;
+	inset-block-start: 14px;
+	color: var(--muted);
+	pointer-events: none;
+}
+.directory-field input {
+	font: inherit;
+	color: var(--fg);
+	background: var(--card);
+	width: 100%;
+	min-height: 48px;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	padding: 8px 14px 8px 44px;
+}
+.directory-field input::placeholder {
+	color: var(--muted);
+	opacity: 1;
+}
+.directory-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.directory button,
+.directory-fallback a {
+	font:
+		600 0.875rem / 1.25 system-ui,
+		sans-serif;
+	display: inline-flex;
+	align-items: center;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 5px 13px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	color: var(--fg);
+	background: var(--card);
+	cursor: pointer;
+	text-decoration: none;
+}
+.directory button[aria-pressed="true"] {
+	border-color: var(--accent);
+	color: var(--accent-text);
+	background: var(--tag);
+}
+.directory :is(button, input):focus-visible {
+	outline: 3px solid var(--accent);
+	outline-offset: 2px;
+}
+.directory-count {
+	grid-column: 1 / -1;
+	margin: 0;
+	font-size: 0.84rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--muted);
+}
+@media (min-width: 980px) {
+	.directory-controls {
+		grid-template-columns: minmax(215px, 1fr) auto;
+		align-items: center;
+	}
+}
+.directory-empty {
+	margin-top: 20px;
+	padding: 24px;
+	border: 1px dashed var(--line);
+	border-radius: var(--catalog-radius);
+	text-align: center;
+}
+.directory-empty p {
+	margin: 0 0 10px;
+}
+.directory-section {
+	margin-top: 16px;
+	scroll-margin-top: 16px;
+}
+.directory-section h2 {
+	margin: 0 0 12px;
+	font-size: clamp(1.15rem, 2.1vw, 1.5rem);
+	letter-spacing: -0.025em;
+	line-height: 1.25;
+}
+.directory-tools {
+	margin-top: 32px;
+	padding: clamp(16px, 3vw, 30px);
+	border: 1px solid var(--line);
+	border-radius: 24px;
+	background: var(--highlight);
+}
+.directory-tools > p {
+	color: var(--muted);
+	margin: -4px 0 16px;
+}
+.app-grid,
+.tool-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 288px), 1fr));
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.app-grid {
+	grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 640px) {
+	.app-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+@media (min-width: 940px) {
+	.app-grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+.app-card,
+.tool-card {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	grid-template-rows: auto 1fr;
+	gap: 7px 10px;
+	align-items: center;
+	min-height: 100%;
+	padding: 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--catalog-radius);
+	background: var(--card);
+	color: var(--fg);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+.app-card:focus-visible,
+.tool-card:focus-visible {
+	border-radius: var(--catalog-radius);
+}
+.app-card .app-mark {
+	grid-column: 1;
+	grid-row: 1;
+	width: 48px;
+	height: 48px;
+	object-fit: contain;
+	border-radius: 24%;
+}
+.app-card-copy {
+	grid-column: 2;
+	grid-row: 1;
+	min-inline-size: 0;
+}
+.app-category {
+	color: var(--accent-text);
+	font-size: 0.76rem;
+	font-weight: 650;
+	line-height: 1.15;
+}
+.app-card h3,
+.tool-card h3 {
+	margin: 0;
+	font-size: 1.12rem;
+	line-height: 1.2;
+}
+.app-card p,
+.tool-card p {
+	grid-column: 1 / -1;
+	margin: 0;
+	color: var(--muted);
+	font-size: 0.88rem;
+	line-height: 1.45;
+}
+.card-arrow {
+	grid-column: 3;
+	grid-row: 1;
+	align-self: start;
+	font-size: 1.12rem;
+	line-height: 1.1;
+	color: var(--accent-text);
+}
+.app-card-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3px 7px;
+	align-items: center;
+	margin-block-start: 3px;
+}
+.app-card-meta .tag,
+.site-language {
+	font-size: 0.75rem;
+	line-height: 1.45;
+}
+.app-card-meta .tag {
+	padding: 2px 8px;
+}
+.site-language {
+	color: var(--muted);
+}
+.tool-card {
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-rows: auto 1fr;
+	gap: 4px 12px;
+}
+.tool-card .card-arrow {
+	grid-column: 2;
+}
+@media (hover: hover) {
+	.directory :is(.app-card, .tool-card, button, .directory-fallback a):hover {
+		border-color: var(--accent);
+	}
+	.directory :is(.app-card, .tool-card):hover {
+		box-shadow: 0 4px 16px color-mix(in srgb, var(--fg) 8%, transparent);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.app-card,
+	.tool-card {
+		transition:
+			border-color 120ms ease,
+			box-shadow 120ms ease,
+			transform 120ms ease;
+	}
+	.app-card:active,
+	.tool-card:active {
+		transform: scale(0.99);
+	}
+}
+@media (max-width: 639px) {
+	.directory-heading {
+		margin-block: 12px 12px;
+	}
+	.directory-controls {
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 8px;
+		align-items: center;
+	}
+	.directory-filters {
+		grid-column: 1 / -1;
+		grid-row: 2;
+	}
+	.directory-count {
+		grid-column: 2;
+		grid-row: 1;
+		max-inline-size: 13ch;
+		text-align: end;
+	}
+	#catalog-apps {
+		margin-top: 12px;
+	}
+	.app-grid {
+		gap: 10px;
+	}
+	.app-card {
+		gap: 6px 10px;
+		padding: 10px 12px;
+	}
+	.app-card .app-mark {
+		width: 44px;
+		height: 44px;
+	}
+}

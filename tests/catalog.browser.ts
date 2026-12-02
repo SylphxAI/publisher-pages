@@ -51,6 +51,21 @@ try {
 				.evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0)),
 			true,
 		)
+		const fold = await page.locator('#catalog-apps .app-card').evaluateAll((cards) => ({
+			height: innerHeight,
+			scrollY,
+			cards: cards.map((card) => {
+				const { top, bottom } = card.getBoundingClientRect()
+				return { top, bottom }
+			}),
+		}))
+		const fullyVisibleApps = fold.cards.filter(
+			({ top, bottom }) => bottom > top && top >= 0 && bottom <= fold.height,
+		).length
+		assert.ok(
+			fullyVisibleApps >= (mobile ? 3 : 6),
+			`Only ${fullyVisibleApps} app cards fit above the fold: ${JSON.stringify(fold)}`,
+		)
 		if (screenshots) {
 			await mkdir(screenshots, { recursive: true })
 			await page.screenshot({ path: join(screenshots, mobile ? 'mobile-after.png' : 'desktop-after.png') })
@@ -121,7 +136,12 @@ try {
 			() => (window as unknown as { metrics: Record<string, number> }).metrics,
 		)
 		console.log(
-			JSON.stringify({ viewport, revision: response?.headers()['x-sylphx-revision-sha'], ...metrics }),
+			JSON.stringify({
+				viewport,
+				revision: response?.headers()['x-sylphx-revision-sha'],
+				fullyVisibleApps,
+				...metrics,
+			}),
 		)
 		assert.ok(metrics.LCP && metrics.LCP < 1000, 'LCP must be measured and < 1000 ms')
 		assert.ok(metrics.INP !== undefined && metrics.INP < 50, 'INP must be measured and < 50 ms')

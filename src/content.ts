@@ -29,7 +29,7 @@ export const PLATFORM_SERVICES = [
 export type PlatformService = (typeof PLATFORM_SERVICES)[number]
 
 export const APP_GROUPS = ['aiVoice', 'productivityMedia', 'gamesLearning', 'openSource'] as const
-const CATALOG_PLATFORMS = ['web', 'browserExtension', 'extension', 'macos', 'iphoneBeta'] as const
+const CATALOG_PLATFORMS = ['web', 'webDemo', 'webStudio', 'macos', 'iphoneBeta'] as const
 type CatalogPlatform = (typeof CATALOG_PLATFORMS)[number]
 
 /** An open-source tool listed on the apps hub. */
@@ -96,7 +96,7 @@ export interface AppContent {
 	name: { en: string } & Partial<LocalizedText>
 	category: LocalizedText
 	tagline: LocalizedText
-	/** Public directory classification, independent of the platform services contract. */
+	/** Public directory classification and verified access modes, separate from the machine catalog. */
 	catalog?: { group: (typeof APP_GROUPS)[number]; platforms: CatalogPlatform[] }
 	/** An app with its own site: the index links there. */
 	external?: string
@@ -251,6 +251,8 @@ export function validateApp(raw: unknown, file: string): AppContent {
 			return platform
 		})
 		if (new Set(platforms).size !== platforms.length) fail(file, 'catalog platforms repeat')
+		if (platforms.length === 0 && app.availability?.status !== 'coming-soon')
+			fail(file, 'expected a verified catalog platform or coming-soon status')
 	}
 	if (app.icon !== undefined) asset(app.icon, `${file} icon`)
 	if (app.external !== undefined) url(app.external, `${file} external`)
