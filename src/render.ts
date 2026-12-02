@@ -197,7 +197,7 @@ function storeLabel(kind: 'app-store' | 'google-play' | 'web', locale: Locale): 
 
 /** The apps that name the Sylphx services they run on: `/apps/index.json`. */
 export function runsOnSylphx(apps: AppContent[]): AppContent[] {
-	return apps.filter((a) => (a.services?.length ?? 0) > 0)
+	return apps.filter((a) => (a.services?.length ?? 0) > 0 && a.availability?.status !== 'coming-soon')
 }
 
 /**
@@ -339,7 +339,9 @@ export function appLanding(app: AppContent, locale: Locale, publisher: Publisher
 	const t = (s: Text) => s[locale]
 	const e = (s: Text) => escapeHtml(s[locale])
 	const rich = app.sections !== undefined
-	const stores = app.availability?.stores ?? []
+	const stores = app.external
+		? [{ kind: 'web' as const, url: appUrl(app, publisher, locale) }]
+		: (app.availability?.stores ?? [])
 	const get =
 		stores.length > 0
 			? `<p class="stores">${stores.map((s) => `<a class="button" href="${escapeHtml(s.url)}">${storeLabel(s.kind, locale)}</a>`).join(' ')}</p>`
@@ -459,6 +461,10 @@ ${body}`,
 	.join('\n')}`
 }
 
+function productPolicyLink(href: string, label: string): string {
+	return `<p><a class="button" href="${escapeHtml(href)}">${escapeHtml(label)} <span aria-hidden="true">↗</span></a></p>`
+}
+
 function contactAction(publisher: Publisher, locale: Locale): string {
 	const email = escapeHtml(publisher.contactEmail)
 	return `<p><a class="button contact-action" href="mailto:${email}">${UI.emailUs[locale]} <span aria-hidden="true">↗</span></a></p>`
@@ -497,6 +503,7 @@ export function appPrivacy(app: AppContent, locale: Locale, publisher: Publisher
 			<h1>${escapeHtml(t(app.name))}${colon(locale)}${t(UI.privacy)}</h1>
 			<p class="note">${t(UI.lastUpdated)}${colon(locale)}<time datetime="${privacy.updated}">${privacy.updated}</time></p>
 			<p class="lede">${escapeHtml(t(privacy.summary))}</p>
+${app.publisherPages ? productPolicyLink(app.publisherPages.privacy[locale], t(UI.privacyNav)) : ''}
 ${legalSections(sections, locale)}`
 	return page({
 		locale,
@@ -511,6 +518,21 @@ ${legalSections(sections, locale)}`
 
 export function appTerms(app: AppContent, locale: Locale, publisher: Publisher): string {
 	const t = (s: Text) => s[locale]
+	if (app.publisherPages) {
+		const name = t(app.name)
+		const heading = `${name}${colon(locale)}${t(UI.terms)}`
+		const body = `${appNav(app, locale, 'terms')}
+			<h1>${escapeHtml(heading)}</h1>
+			${productPolicyLink(app.publisherPages.terms[locale], t(UI.termsNav))}`
+		return page({
+			locale,
+			path: `/apps/${app.slug}/terms`,
+			title: heading,
+			description: heading,
+			body,
+			publisher,
+		})
+	}
 	const values = {
 		app: escapeHtml(t(app.name)),
 		legal: escapeHtml(publisher.legalName),

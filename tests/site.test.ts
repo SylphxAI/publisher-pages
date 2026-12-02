@@ -45,7 +45,7 @@ describe('served pages', () => {
 	})
 
 	test('every app page exists in both languages', () => {
-		for (const app of site.apps.filter((a) => !a.external)) {
+		for (const app of site.apps.filter((a) => !a.external || a.publisherPages)) {
 			for (const prefix of ['apps/', 'apps/zh-hant/']) {
 				for (const page of ['', '/privacy', '/terms', '/support']) {
 					expect(files.has(`${prefix}${app.slug}${page}/index.html`)).toBe(true)
@@ -242,8 +242,16 @@ describe('content security policy', () => {
 		expect(directive('script-src')).toEqual(["'none'"])
 		expect(directive('style-src')).toEqual(["'self'"])
 		for (const d of ['object-src', 'base-uri', 'frame-ancestors']) expect(directive(d)).toEqual(["'none'"])
-		// A location with its own add_header would drop the server-level headers.
-		expect(conf.match(/add_header/g)?.length).toBe(3)
+		// On nginx 1.27 any location-level add_header replaces inherited headers.
+		const headers = [...conf.matchAll(/^ {2}add_header (\S+) /gm)].map(([, name]) => name)
+		expect(headers).toEqual([
+			'X-Content-Type-Options',
+			'Referrer-Policy',
+			'Access-Control-Allow-Origin',
+			'Access-Control-Allow-Methods',
+			'Content-Security-Policy',
+		])
+		expect(conf.match(/^\s*add_header /gm)).toHaveLength(headers.length)
 	})
 
 	test('pages carry no inline script, style or event handler', () => {

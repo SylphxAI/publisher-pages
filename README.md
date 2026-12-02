@@ -21,7 +21,7 @@ adding a tool does not require editing a list.
 | Path on sylphx.com | Page |
 |---|---|
 | `/apps` | Hub, "Built on Sylphx": one card per app that runs on Sylphx, then the apps Sylphx publishes here that are still coming |
-| `/apps/index.json` | The apps that run on Sylphx as `[{slug, name, url, summary, services}]`, cached one hour; sylphx.com's home page reads it |
+| `/apps/index.json` | The apps that run on Sylphx as `[{slug, name, url, summary, services}]`, cached one hour; public, credential-free browser reads |
 | `/apps/{app}` | App landing page |
 | `/apps/{app}/privacy`, `/apps/{app}/terms`, `/apps/{app}/support` | Privacy policy, terms of use and support page |
 | `/apps/zh-hant/…` | The same pages in Traditional Chinese |
@@ -44,9 +44,9 @@ the stylesheet is at `/apps/_assets/site.css`. The app slugs `zh-hant` and
 ## The hub
 
 An app is listed on `/apps` and in `/apps/index.json` when its JSON has
-`services`: the Sylphx services it runs on, proven by the `sylphx.toml` in its
+`services` and is not marked `coming-soon`. The services it runs on are proven by the `sylphx.toml` in its
 repository and a public URL that answers 200. Its card says "Runs on: Sylphx
-…". An app with its own site sets `external` and gets a card only; its name and
+…". An app with its own site sets `external` and gets a card that points there; its name and
 one-liner (`tagline`) are its own, never Sylphx-branded.
 
 An app whose landing is on this site but whose `sylphx.toml` declares no
@@ -54,9 +54,11 @@ service yet (Number Grove) gets a card after those, tagged with its
 `availability` ("Coming soon") and no "Runs on" line. It stays out of
 `/apps/index.json`, which sylphx.com's home page shows as products running on
 the platform. An external app without `services` is not listed.
+Standalone sites also read this same catalog for “More by Sylphx”; use a
+credential-free GET and omit the current app by `slug`.
 
-Only products Sylphx builds and runs may be listed. Exclude third-party partner
-products, client-owned projects and titles from separate publishers.
+Only list products published by Sylphx Limited. Exclude other group entities,
+third-party and client-owned products, and staging sites from the catalog.
 
 ## Adding or changing an app
 
@@ -68,7 +70,10 @@ request when it changes.
 
 - Every text field has `en` and `zh-Hant`. The build fails on a missing one.
 - An app with its own website sets `external` to that URL: it gets a card on
-  `/apps` that links out, and no pages here.
+  `/apps` that links out. If the app also needs bilingual publisher pages, set
+  `publisherPages` with the product’s official privacy and terms URLs in each
+  locale. The publisher privacy page links to the full product policy, and the
+  publisher terms page sends readers to the product terms rather than copying them.
 - `deepLinks.apple.appIds` (`TEAMID.bundle.id`) and `deepLinks.android`
   (package name and signing-certificate SHA-256 fingerprints) generate the
   app-link files. Apple paths default to `/apps/{slug}/*`.
@@ -91,7 +96,7 @@ request when it changes.
 - The privacy page adds the publisher, rights and contact sections from
   [content/publisher.json](content/publisher.json); the app supplies only what
   it does with data.
-- The terms of use are shared by every app: [src/terms.ts](src/terms.ts).
+- For apps hosted here without their own site, the terms of use are shared: [src/terms.ts](src/terms.ts).
 
 ## Commands
 

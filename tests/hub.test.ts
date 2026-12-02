@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { loadSite, renderSite } from '../src/build'
-import { ContentError, PLATFORM_SERVICES, validateApp } from '../src/content'
+import { ContentError, LOCALES, PLATFORM_SERVICES, validateApp } from '../src/content'
 import { hubApps, runsOnSylphx } from '../src/render'
 
 const site = await loadSite()
@@ -41,15 +41,35 @@ describe('/apps/index.json', () => {
 		expect(new Set(index.map((e) => e.slug)).size).toBe(index.length)
 	})
 
-	test('an app without services is not in the JSON', () => {
-		expect(index.some((e) => e.slug === 'number-grove')).toBe(false)
+	test('publishes the live Karozy site without listing coming-soon or separate-entity products', () => {
+		expect(index.find((entry) => entry.slug === 'karozy')).toEqual({
+			slug: 'karozy',
+			name: 'Karozy',
+			url: 'https://karozy.ai',
+			summary: 'Sing along on YouTube with real-time AI vocal removal on your device and synced lyrics.',
+			services: ['Hosting', 'Auth', 'Money'],
+		})
+		const karozy = site.apps.find((app) => app.slug === 'karozy')
+		if (!karozy) throw new Error('missing Karozy content')
+		expect(runsOnSylphx([{ ...karozy, availability: { status: 'coming-soon', stores: [] } }])).toEqual([])
+		for (const slug of ['number-grove', 'nutri', 'epiow', 'ozyrix']) {
+			expect(index.some((entry) => entry.slug === slug)).toBe(false)
+		}
 	})
 
-	test('nginx serves it as JSON with an hourly cache', () => {
+	test('nginx serves public JSON with hourly caching and catalog-only read CORS', () => {
 		const conf = readFileSync(join(import.meta.dir, '../nginx.conf'), 'utf8')
-		const block = conf.match(/location = \/apps\/index\.json \{[^}]*\}/)?.[0] ?? ''
+		const block = conf.split('location = /apps/index.json {')[1]?.split('\n  }')[0] ?? ''
 		expect(block).toContain('application/json')
 		expect(block).toContain('expires 1h')
+		expect(block).toContain('if ($request_method = OPTIONS) { return 204; }')
+		expect(conf).toContain('map $uri $catalog_cors_origin {\n  default "";\n  ~^/apps/index\\.json$ *;\n}')
+		expect(conf).toContain(
+			'map $catalog_cors_origin $catalog_cors_methods {\n  default "";\n  * "GET, HEAD, OPTIONS";\n}',
+		)
+		expect(conf).toContain('add_header Access-Control-Allow-Origin $catalog_cors_origin always;')
+		expect(conf).toContain('add_header Access-Control-Allow-Methods $catalog_cors_methods always;')
+		expect(conf).not.toContain('Access-Control-Allow-Credentials')
 	})
 })
 
@@ -95,9 +115,9 @@ const card = (page: string, slug: string) =>
 	page.match(new RegExp(`<a class="app-card" [^>]*aria-labelledby="app-${slug}"[^>]*>[\\s\\S]*?</a>`))?.[0] ??
 	''
 
-test('eight cards have a local product mark, one full-card link and a unique heading in both languages', () => {
+test('every card has a local product mark, one full-card link and a unique heading in both languages', () => {
 	for (const page of [hub, zhHub]) {
-		expect(page.match(/class="app-card"/g)).toHaveLength(8)
+		expect(page.match(/class="app-card"/g)).toHaveLength(hubApps(site.apps).length)
 		for (const app of hubApps(site.apps)) {
 			const html = card(page, app.slug)
 			expect(html).toContain(`<h2 id="app-${app.slug}">`)
@@ -109,6 +129,7 @@ test('eight cards have a local product mark, one full-card link and a unique hea
 
 test('the Chinese hub links both its cards and JSON-LD to the verified locales or labels the English fallbacks', () => {
 	const urls = {
+		karozy: 'https://karozy.ai/zh-HK',
 		luzzy: 'https://luzzy.chat/zh-Hant',
 		mark: 'https://mark.sylphx.com',
 		pixzy: 'https://pixzy.ai/zh-tw/',
@@ -256,4 +277,36 @@ describe('Puzzled is now Tryit', () => {
 		// The redirects come before the trailing-slash rule, which would otherwise answer first.
 		expect(conf.indexOf('location ~ ^/apps/puzzled')).toBeLessThan(conf.indexOf('location ~ ^(/.+)/$'))
 	})
+})
+
+test('Karozy has bilingual publisher pages with support and authoritative policy links', () => {
+	for (const locale of LOCALES) {
+		const zh = locale === 'zh-Hant'
+		const prefix = zh ? 'apps/zh-hant/karozy' : 'apps/karozy'
+		const product = zh ? 'https://karozy.ai/zh-HK' : 'https://karozy.ai'
+		for (const path of ['', '/privacy', '/terms', '/support']) {
+			const page = files.get(`${prefix}${path}/index.html`) ?? ''
+			expect(page).toContain(`<html lang="${locale}">`)
+			expect(page).toContain('Sylphx Limited')
+			expect(page).toContain('mailto:hi@sylphx.com')
+			if (path !== '/support') expect(page).toContain(`href="${product}${path}"`)
+		}
+		expect(files.get(`${prefix}/support/index.html`)).toContain('mailto:hi@sylphx.com?subject=Karozy')
+	}
+})
+
+test('standalone publisher pages require same-site legal links in both languages', () => {
+	const app = site.apps.find((app) => app.slug === 'karozy')
+	if (!app?.publisherPages) throw new Error('missing Karozy publisher pages')
+	const file = 'content/apps/karozy.json'
+	const { privacy, terms } = app.publisherPages
+	expect(() => validateApp({ ...app, publisherPages: { terms, privacy: { en: privacy.en } } }, file)).toThrow(
+		/missing zh-Hant/,
+	)
+	expect(() =>
+		validateApp(
+			{ ...app, publisherPages: { terms, privacy: { ...privacy, en: 'https://example.com' } } },
+			file,
+		),
+	).toThrow(/expected a policy URL on the external site/)
 })

@@ -89,7 +89,7 @@ export async function renderSite({ publisher, apps, tools }: Site): Promise<Map<
 	for (const locale of LOCALES) {
 		html(localized(locale, '/apps'), appsIndex(apps, tools, locale, publisher))
 		for (const app of apps) {
-			if (app.external) continue
+			if (app.external && !app.publisherPages) continue
 			const base = localized(locale, `/apps/${app.slug}`)
 			html(base, appLanding(app, locale, publisher))
 			html(`${base}/privacy`, appPrivacy(app, locale, publisher))
