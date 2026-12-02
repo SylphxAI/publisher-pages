@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { loadSite, renderSite } from '../src/build'
 import { type AppContent, ContentError, validateApp } from '../src/content'
-import { appleAppSiteAssociation, assetLinks, EMAIL_OFF, EMAIL_ON } from '../src/render'
+import { appleAppSiteAssociation, assetLinks } from '../src/render'
 
 const site = await loadSite()
 const files = await renderSite(site)
@@ -32,15 +32,12 @@ describe('served pages', () => {
 		}
 	})
 
-	test('every email address sits inside the email_off markers, so Cloudflare serves it as written', () => {
+	test('the origin prevents edge rewriting without page-level markers or scripts', () => {
+		const conf = readFileSync(join(import.meta.dir, '../nginx.conf'), 'utf8')
+		expect(conf).toContain('add_header Cache-Control "no-transform" always;')
 		for (const [path, body] of files) {
 			if (!path.endsWith('.html')) continue
-			const parts = body.split(EMAIL_OFF)
-			expect(parts.length, path).toBe(2)
-			const [inside = '', after = ''] = (parts[1] ?? '').split(EMAIL_ON)
-			expect(after, path).toMatch(/^\s*<\/body>\s*<\/html>\s*$/)
-			expect(inside, path).toContain('<main id="main"')
-			expect(`${parts[0]}${after}`, path).not.toMatch(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-z]{2,}/)
+			expect(body, path).not.toMatch(/<!--\/?email_off-->|data-cfemail|\/cdn-cgi\//i)
 		}
 	})
 
@@ -219,7 +216,6 @@ describe('content validation', () => {
 			category: { en: 'Tools', 'zh-Hant': '工具' },
 			tagline: { en: 'Has its own site.', 'zh-Hant': '有自己的網站。' },
 			external: 'https://example.com',
-			source: { repo: 'SylphxAI/elsewhere', path: 'publisher/app.json' },
 		}
 		expect(validateApp(external, file('elsewhere')).external).toBe('https://example.com')
 	})
@@ -247,6 +243,7 @@ describe('content security policy', () => {
 		expect(headers).toEqual([
 			'X-Content-Type-Options',
 			'Referrer-Policy',
+			'Cache-Control',
 			'Access-Control-Allow-Origin',
 			'Access-Control-Allow-Methods',
 			'Content-Security-Policy',

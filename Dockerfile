@@ -5,6 +5,7 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY content content
 COPY src src
+COPY scripts/check-public-artifacts.ts scripts/check-public-artifacts.ts
 COPY vendor/brand vendor/brand
 RUN bun run build
 

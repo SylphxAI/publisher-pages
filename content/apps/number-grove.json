@@ -628,10 +628,5 @@
 		"apple": {
 			"appIds": ["3P3M2P34DS.com.sylphx.numbergrove"]
 		}
-	},
-	"source": {
-		"repo": "SylphxAI/number-grove-keel",
-		"path": "publisher/app.json",
-		"note": "Owned by the app repository; copied into SylphxAI/publisher-pages content/apps/number-grove.json by PR whenever it changes."
 	}
 }

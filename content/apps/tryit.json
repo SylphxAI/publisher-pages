@@ -15,10 +15,5 @@
 	"external": "https://tryit.fun",
 	"externalZhHant": "https://tryit.fun/zh-HK",
 	"icon": "hub-icon.png",
-	"services": ["Hosting", "Data", "Auth"],
-	"source": {
-		"repo": "SylphxAI/tryit",
-		"path": "sylphx.toml",
-		"note": "Runs on Sylphx: services declared in the repository root sylphx.toml (web and api services, the database and its migrations, Sylphx Auth sign-in). Formerly Puzzled; its old pages here redirect to tryit.fun (nginx.conf)."
-	}
+	"services": ["Hosting", "Data", "Auth"]
 }

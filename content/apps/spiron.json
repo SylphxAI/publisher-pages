@@ -107,10 +107,5 @@
 				}
 			}
 		]
-	},
-	"source": {
-		"repo": "SylphxAI/spiron",
-		"path": "publisher/app.json",
-		"note": "Copied from SylphxAI/spiron@032615298e83641fe62eea07b91147204e20f547:publisher/app.json. Product-owned privacy and support; external hub link retained."
 	}
 }

@@ -69,8 +69,8 @@
 				},
 				"body": [
 					{
-						"en": "Our hosting infrastructure and Cloudflare content delivery network process requests to serve Mark. Cloudflare operates globally, so request data may be processed outside the UK under the safeguards required by UK law. We do not sell personal data or use it for advertising.",
-						"zh-Hant": "我們的託管基礎設施及 Cloudflare 內容傳遞網絡會處理請求以提供 Mark 服務。Cloudflare 在全球營運，因此請求資料可能在英國境外處理，並採用英國法律要求的保障措施。我們不出售個人資料，也不將其用於廣告。"
+						"en": "Our hosting and content delivery providers process requests to serve Mark. They may process request data outside the UK under the safeguards required by UK law. We do not sell personal data or use it for advertising.",
+						"zh-Hant": "我們的託管及內容傳遞服務供應商會處理請求以提供 Mark 服務。供應商可能在英國境外處理請求資料，並採用英國法律要求的保障措施。我們不出售個人資料，也不將其用於廣告。"
 					}
 				]
 			},
@@ -158,10 +158,5 @@
 				}
 			}
 		]
-	},
-	"source": {
-		"repo": "SylphxAI/readme-mark",
-		"path": "publisher/app.json",
-		"note": "Copied from SylphxAI/readme-mark@382e5dcc95ea3f3ac8086acb5f676a6d0c32bfe5:publisher/app.json. Manually authored product-owned payload. Behaviour verified at 77b2357a65687a9ba1da8739b048bc031e9d639b: README.md; docs/vision.md; templates/legal-privacy.html; src/interfaces/http/mod.rs, client.rs, response.rs and footer.html; src/capabilities/live/application/cache.rs, service.rs, registries.rs and switch_registries.rs; src/capabilities/mark/domain/svg.rs. Hosting is declared in sylphx.toml. Publisher copy records the exact payload commit."
 	}
 }

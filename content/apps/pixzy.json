@@ -15,10 +15,5 @@
 	"external": "https://pixzy.ai",
 	"externalZhHant": "https://pixzy.ai/zh-tw/",
 	"icon": "hub-icon.png",
-	"services": ["Hosting", "AI"],
-	"source": {
-		"repo": "SylphxAI/pixzy",
-		"path": "sylphx.toml",
-		"note": "Runs on Sylphx: pixzy.ai is the web service declared in the repository root sylphx.toml. The tagline reflects pixzy.ai: cleanup runs locally in the browser, and AI photo restore is a separate Studio feature."
-	}
+	"services": ["Hosting", "AI"]
 }

@@ -118,7 +118,6 @@ export interface AppContent {
 		apple?: { appIds: string[]; paths?: string[] }
 		android?: { packageName: string; sha256CertFingerprints: string[] }
 	}
-	source: { repo: string; path: string; note?: string }
 }
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -213,9 +212,7 @@ export function validateApp(raw: unknown, file: string): AppContent {
 	text(app.name, `${file} name`)
 	text(app.category, `${file} category`)
 	text(app.tagline, `${file} tagline`)
-	if (typeof app.source?.repo !== 'string' || typeof app.source?.path !== 'string') {
-		fail(file, 'source.repo and source.path are required')
-	}
+	if ('source' in app) fail(file, 'app content must not include repository provenance')
 	if (app.services !== undefined) {
 		if (!Array.isArray(app.services) || app.services.length === 0)
 			fail(file, 'services must be a non-empty list')

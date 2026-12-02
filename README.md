@@ -64,9 +64,9 @@ third-party and client-owned products, and staging sites from the catalog.
 
 Each app owns its content as one JSON file, `publisher/app.json` in the app's
 own repository, in the format of [content/apps/number-grove.json](content/apps/number-grove.json)
-and the `AppContent` type in [src/content.ts](src/content.ts). This repository
-keeps a copy at `content/apps/{slug}.json`; copy the app's file here in a pull
-request when it changes.
+and the `AppContent` type in [src/content.ts](src/content.ts). Submit updates to
+`content/apps/{slug}.json` by pull request. Keep repository provenance out of
+the public payload; Git history records the change.
 
 - Every text field has `en` and `zh-Hant`. The build fails on a missing one.
 - An app with its own website sets `external` to that URL: it gets a card on
@@ -102,7 +102,8 @@ request when it changes.
 
 ```bash
 bun install          # bootstrap
-bun run build        # write dist/
+bun run build        # write and scan dist/ for public disclosure violations
+bun run check:public # re-scan an existing dist/
 bun run check        # lint, type check, tests
 ```
 

@@ -14,12 +14,6 @@ describe('Spiron publisher content', () => {
 		expect([...new Set(addresses)]).toEqual(['hi@spiron.ai'])
 	})
 
-	test('records the exact source commit under the current repository name', () => {
-		expect(spiron?.source.repo).toBe('SylphxAI/spiron')
-		expect(spiron?.source.path).toBe('publisher/app.json')
-		expect(spiron?.source.note).toMatch(/^Copied from SylphxAI\/spiron@[0-9a-f]{40}:publisher\/app\.json\./)
-	})
-
 	test('keeps the product-owned site rather than creating duplicate policy pages', async () => {
 		expect(spiron?.external).toBe('https://spiron.ai')
 		const files = await renderSite(site)

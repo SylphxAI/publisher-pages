@@ -145,10 +145,5 @@
 				}
 			}
 		]
-	},
-	"source": {
-		"repo": "SylphxAI/tachyn",
-		"path": "publisher/app.json",
-		"note": "Copied from SylphxAI/tachyn@0e2eb3cfbea71fed1d5c8b5f63d30069755667d9:publisher/app.json. Immutable source: https://github.com/SylphxAI/tachyn/blob/0e2eb3cfbea71fed1d5c8b5f63d30069755667d9/publisher/app.json. Manually authored product-owned payload dated 2026-10-08; this is its authoring date, not a release date. Behaviour and contact checked at SylphxAI/tachyn@59ba4a29312c8403b358621c42d71bcb0766e96f: README.md; apps/site/src/lib.rs; apps/site/src/legal.rs; crates/tachyn-app/src/insert.rs; crates/tachyn-app/src/service.rs; crates/tachyn-core/src/engine.rs; services/api/src/relay.rs; services/api/src/proxy.rs; services/api/src/meter.rs; services/api/src/money/checkout.rs; services/api/src/waitlist.rs; services/api/src/ads.rs; services/api/src/tryit.rs; services/api/migrations; docs/privacy.md; sylphx.toml. The external hub link remains unchanged."
 	}
 }

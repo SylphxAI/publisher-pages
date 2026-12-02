@@ -15,10 +15,5 @@
 	"external": "https://luzzy.chat",
 	"externalZhHant": "https://luzzy.chat/zh-Hant",
 	"icon": "hub-icon.png",
-	"services": ["Hosting", "Data", "Auth", "AI"],
-	"source": {
-		"repo": "SylphxAI/luzzy",
-		"path": "sylphx.toml",
-		"note": "Runs on Sylphx: services declared in the repository root sylphx.toml."
-	}
+	"services": ["Hosting", "Data", "Auth", "AI"]
 }
