@@ -85,13 +85,15 @@ export interface AppContent {
 	name: Text
 	category: Text
 	tagline: Text
-	/** An app with its own site: the index links there and no pages are built. */
+	/** An app with its own site: the index links there. */
 	external?: string
 	/** Verified Traditional Chinese landing, if the external site has one. */
 	externalZhHant?: string
+	/** Also build local publisher pages, retaining the product’s authoritative policies. */
+	publisherPages?: { privacy: Text; terms: Text }
 	/**
 	 * Sylphx platform services the app runs on, proven by its repository's
-	 * `sylphx.toml`. An app with services is listed on the hub and in `/apps/index.json`.
+	 * `sylphx.toml`. Apps with services and without a coming-soon status appear in `/apps/index.json`.
 	 */
 	services?: PlatformService[]
 	description?: Text[]
@@ -239,10 +241,21 @@ export function validateApp(raw: unknown, file: string): AppContent {
 			fail(at, 'expected a distinct landing path on the same site')
 		}
 	}
-	if (app.external !== undefined) {
-		url(app.external, `${file} external`)
-		return app
-	}
+	if (app.external !== undefined) url(app.external, `${file} external`)
+	if (app.publisherPages !== undefined) {
+		if (!app.external?.startsWith('https://')) fail(file, 'publisherPages requires an external HTTPS site')
+		const origin = new URL(app.external).origin
+		for (const kind of ['privacy', 'terms'] as const) {
+			const links = text(app.publisherPages?.[kind], `${file} publisherPages.${kind}`)
+			for (const locale of LOCALES) {
+				const at = `${file} publisherPages.${kind}.${locale}`
+				const href = url(links[locale], at)
+				if (!href.startsWith('https://') || new URL(href).origin !== origin) {
+					fail(at, 'expected a policy URL on the external site')
+				}
+			}
+		}
+	} else if (app.external !== undefined) return app
 	list(app.description, `${file} description`, text)
 	list(app.features, `${file} features`, (f, at) => {
 		const feature = f as { title: unknown; body: unknown }
@@ -289,15 +302,17 @@ export function validateApp(raw: unknown, file: string): AppContent {
 		text(app.screenshots.heading, `${file} screenshots.heading`)
 		list(app.screenshots.items, `${file} screenshots.items`, picture)
 	}
-	const status = app.availability?.status
-	if (status !== 'coming-soon' && status !== 'available') fail(file, 'availability.status')
-	list(app.availability?.stores, `${file} availability.stores`, (s, at) => {
-		const store = s as StoreLink
-		if (!['app-store', 'google-play', 'web'].includes(store.kind)) fail(at, 'unknown store kind')
-		url(store.url, `${at}.url`)
-	})
-	if (status === 'available' && app.availability?.stores.length === 0) {
-		fail(file, 'an available app needs at least one store link')
+	if (!app.publisherPages || app.availability !== undefined) {
+		const status = app.availability?.status
+		if (status !== 'coming-soon' && status !== 'available') fail(file, 'availability.status')
+		list(app.availability?.stores, `${file} availability.stores`, (s, at) => {
+			const store = s as StoreLink
+			if (!['app-store', 'google-play', 'web'].includes(store.kind)) fail(at, 'unknown store kind')
+			url(store.url, `${at}.url`)
+		})
+		if (status === 'available' && app.availability?.stores.length === 0) {
+			fail(file, 'an available app needs at least one store link')
+		}
 	}
 	email(app.support?.email, `${file} support.email`)
 	list(app.support?.faq, `${file} support.faq`, (f, at) => {
