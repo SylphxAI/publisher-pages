@@ -35,6 +35,6 @@
 		"zh-Hans": "https://tryit.fun/zh-CN",
 		"zh-Hant": "https://tryit.fun/zh-HK"
 	},
-	"icon": "hub-icon.svg",
+	"icon": "hub-icon.png",
 	"services": ["Hosting", "Data", "Auth"]
 }
