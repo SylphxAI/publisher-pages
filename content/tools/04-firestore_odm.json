@@ -3,6 +3,13 @@
 	"url": "https://github.com/SylphxAI/firestore_odm",
 	"summary": {
 		"en": "Type-safe Firestore ODM for Flutter and Dart — maintained successor to cloud_firestore_odm.",
-		"zh-Hant": "為 Flutter 及 Dart 而設的型別安全 Firestore ODM — 持續維護的 cloud_firestore_odm 繼任套件。"
+		"zh-Hant": "為 Flutter 及 Dart 而設的型別安全 Firestore ODM — 持續維護的 cloud_firestore_odm 繼任套件。",
+		"de": "Typsicherer Firestore-ODM für Flutter und Dart. Der aktiv gepflegte Nachfolger von cloud_firestore_odm.",
+		"es": "Un ODM con seguridad de tipos para Firestore en Flutter y Dart. Es el sucesor de cloud_firestore_odm y sigue recibiendo mantenimiento.",
+		"fr": "Un ODM à typage sûr pour Firestore, avec Flutter et Dart. Il prend la relève de cloud_firestore_odm et continue d’être maintenu.",
+		"ja": "Flutter と Dart で使える型安全な Firestore ODM。cloud_firestore_odm の後継で、現在もメンテナンスされています。",
+		"ko": "Flutter와 Dart용 타입 안전 Firestore ODM입니다. cloud_firestore_odm의 후속 프로젝트로, 꾸준히 유지보수되고 있어요.",
+		"pt-BR": "Um ODM com segurança de tipos para usar o Firestore com Flutter e Dart. É o sucessor de cloud_firestore_odm e recebe manutenção ativa.",
+		"zh-Hans": "面向 Flutter 和 Dart 的类型安全 Firestore ODM，是 cloud_firestore_odm 的后续项目，仍在持续维护。"
 	}
 }

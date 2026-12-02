@@ -6,14 +6,34 @@
 	},
 	"category": {
 		"en": "Daily puzzles",
-		"zh-Hant": "每日謎題"
+		"zh-Hant": "每日謎題",
+		"de": "Tägliche Rätsel",
+		"es": "Pasatiempos diarios",
+		"fr": "Énigmes quotidiennes",
+		"ja": "毎日遊べるパズル",
+		"ko": "매일 푸는 퍼즐",
+		"pt-BR": "Desafios diários",
+		"zh-Hans": "每日谜题"
 	},
 	"tagline": {
 		"en": "19 ad-free daily word, logic, and number puzzles — one clean grid, zero pop-ups.",
-		"zh-Hant": "每日 19 款無廣告文字、邏輯及數字謎題，集中在同一版面，沒有彈出視窗。"
+		"zh-Hant": "每日 19 款無廣告文字、邏輯及數字謎題，集中在同一版面，沒有彈出視窗。",
+		"de": "Jeden Tag 19 Wort-, Logik- und Zahlenrätsel, übersichtlich auf einer Seite. Ohne Werbung und ohne Pop-ups.",
+		"es": "Cada día, 19 juegos de palabras, lógica y números en una sola cuadrícula. Sin anuncios ni ventanas emergentes.",
+		"fr": "Retrouvez chaque jour 19 jeux de mots, de logique et de chiffres sur une seule grille, sans pub ni fenêtre intrusive.",
+		"ja": "言葉・論理・数字のパズルを毎日 19 種類。見やすい一覧にまとまっていて、広告やポップアップなしで遊べます。",
+		"ko": "매일 단어, 논리, 숫자 퍼즐 19개를 한 화면에서 즐기세요. 광고도 팝업도 없어요.",
+		"pt-BR": "São 19 desafios de palavras, lógica e números por dia, todos em uma só grade. Sem anúncios nem pop-ups.",
+		"zh-Hans": "每天 19 道文字、逻辑和数字谜题，集中在一个清爽的界面里，没有广告，也没有弹窗。"
 	},
 	"external": "https://tryit.fun",
-	"externalZhHant": "https://tryit.fun/zh-HK",
+	"externalLocales": {
+		"es": "https://tryit.fun/es",
+		"ja": "https://tryit.fun/ja",
+		"pt-BR": "https://tryit.fun/pt-BR",
+		"zh-Hans": "https://tryit.fun/zh-CN",
+		"zh-Hant": "https://tryit.fun/zh-HK"
+	},
 	"icon": "hub-icon.png",
 	"services": ["Hosting", "Data", "Auth"]
 }

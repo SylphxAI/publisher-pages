@@ -6,11 +6,25 @@
 	},
 	"category": {
 		"en": "Developer tools",
-		"zh-Hant": "開發者工具"
+		"zh-Hant": "開發者工具",
+		"de": "Entwicklerwerkzeuge",
+		"es": "Herramientas de desarrollo",
+		"fr": "Outils de développement",
+		"ja": "開発者向けツール",
+		"ko": "개발자 도구",
+		"pt-BR": "Ferramentas para desenvolvedores",
+		"zh-Hans": "开发者工具"
 	},
 	"tagline": {
 		"en": "Create README banners, badges and GitHub stats cards from one URL.",
-		"zh-Hant": "用一個網址製作 README 橫幅、徽章和 GitHub 統計卡。"
+		"zh-Hant": "用一個網址製作 README 橫幅、徽章和 GitHub 統計卡。",
+		"de": "Erstelle README-Banner, Badges und GitHub-Statistikkarten mit einer einzigen URL.",
+		"es": "Crea imágenes de cabecera para tu README, insignias y tarjetas con estadísticas de GitHub a partir de una sola URL.",
+		"fr": "Créez des bannières README, des badges et des cartes de statistiques GitHub à partir d’une seule URL.",
+		"ja": "URL ひとつで README 用バナー、バッジ、GitHub の統計カードを作れます。",
+		"ko": "URL 하나로 README 배너, 배지, GitHub 통계 카드를 만드세요.",
+		"pt-BR": "Crie banners para README, selos e cartões de estatísticas do GitHub com uma única URL.",
+		"zh-Hans": "只需一个网址，即可生成 README 横幅、徽章和 GitHub 统计卡片。"
 	},
 	"external": "https://mark.sylphx.com",
 	"icon": "hub-icon.png",

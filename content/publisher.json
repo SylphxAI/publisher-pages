@@ -2,7 +2,17 @@
 	"legalName": "Sylphx Limited",
 	"companyNumber": "16438428",
 	"registeredOffice": "128 City Road, London EC1V 2NX",
-	"jurisdiction": { "en": "England and Wales", "zh-Hant": "英格蘭及威爾斯" },
+	"jurisdiction": {
+		"en": "England and Wales",
+		"zh-Hant": "英格蘭及威爾斯",
+		"de": "England und Wales",
+		"es": "Inglaterra y Gales",
+		"fr": "Angleterre et pays de Galles",
+		"ja": "イングランドおよびウェールズ",
+		"ko": "잉글랜드 및 웨일스",
+		"pt-BR": "Inglaterra e País de Gales",
+		"zh-Hans": "英格兰和威尔士"
+	},
 	"contactEmail": "hi@sylphx.com",
 	"site": "https://sylphx.com"
 }

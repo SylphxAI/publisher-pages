@@ -2,18 +2,35 @@
 	"slug": "tachyn",
 	"name": {
 		"en": "Tachyn",
-		"zh-Hant": "疾書 Tachyn"
+		"zh-Hant": "疾書 Tachyn",
+		"zh-Hans": "疾书 Tachyn"
 	},
 	"category": {
 		"en": "Productivity",
-		"zh-Hant": "效率工具"
+		"zh-Hant": "效率工具",
+		"de": "Produktivität",
+		"es": "Productividad",
+		"fr": "Productivité",
+		"ja": "仕事効率化",
+		"ko": "생산성",
+		"pt-BR": "Produtividade",
+		"zh-Hans": "效率工具"
 	},
 	"tagline": {
-		"en": "Speak naturally and paste polished text across Mac & iOS — Cantonese, English, and Mandarin with zero filler.",
-		"zh-Hant": "在 Mac 及 iOS 自然開口，貼上已整理的文字。支援粵語、英語及普通話，自動去除語氣詞。"
+		"en": "Dictate in 50+ languages on Mac and insert polished text at your cursor, without the filler. iPhone is in beta.",
+		"zh-Hant": "在 Mac 上用 50 多種語言語音輸入，包括粵語和普通話。自動去除多餘的語氣詞，將整理好的文字直接插入游標位置。 iPhone 版正在測試中。",
+		"de": "Sprich auf dem Mac in über 50 Sprachen und füge fertigen Text ohne Füllwörter direkt an der Cursorposition ein. Für das iPhone gibt es eine Betaversion.",
+		"es": "Dicta en tu Mac en más de 50 idiomas y pega texto bien redactado y sin muletillas justo donde está el cursor. La versión para iPhone está en fase beta.",
+		"fr": "Dictez dans plus de 50 langues sur Mac. Le texte, corrigé et débarrassé des mots de remplissage, s’insère à l’endroit du curseur. La version iPhone est en bêta.",
+		"ja": "Mac で 50 以上の言語を使って音声入力。余分な口ぐせを除き、読みやすく整えた文章をカーソル位置に入力できます。 iPhone 版はベータ提供中です。",
+		"ko": "Mac에서 50개 이상의 언어로 받아쓰세요. 군더더기를 뺀 깔끔한 텍스트를 커서 위치에 바로 넣을 수 있어요. iPhone에서는 베타 버전을 이용할 수 있어요.",
+		"pt-BR": "Dite em mais de 50 idiomas no Mac e insira um texto bem escrito, sem vícios de linguagem, direto no cursor. A versão para iPhone está em beta.",
+		"zh-Hans": "在 Mac 上用 50 多种语言语音输入，包括普通话和粤语。自动去掉多余的语气词，把整理好的文字直接插入光标所在位置。 iPhone 版正在测试中。"
 	},
 	"external": "https://tachyn.ai",
-	"externalZhHant": "https://tachyn.ai/zh-hk",
+	"externalLocales": {
+		"zh-Hant": "https://tachyn.ai/zh-hk"
+	},
 	"icon": "hub-icon.png",
 	"services": ["Hosting", "Data", "Auth", "AI"],
 	"privacy": {

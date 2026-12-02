@@ -3,6 +3,13 @@
 	"url": "https://sylphxai.github.io/anymd/",
 	"summary": {
 		"en": "Any file → clean Markdown for AI agents: PDF, Word, PowerPoint, Excel, EPUB, web pages, images, audio and video. A fast local MCP server and CLI. Nothing is uploaded and no API key is needed.",
-		"zh-Hant": "任何檔案轉為供 AI 代理使用的整潔 Markdown：PDF、Word、PowerPoint、Excel、EPUB、網頁、圖片、音訊及影片。在你電腦上運行的高速 MCP 伺服器及命令列工具，不會上載任何檔案，亦無需 API 金鑰。"
+		"zh-Hant": "任何檔案轉為供 AI 代理使用的整潔 Markdown：PDF、Word、PowerPoint、Excel、EPUB、網頁、圖片、音訊及影片。在你電腦上運行的高速 MCP 伺服器及命令列工具，不會上載任何檔案，亦無需 API 金鑰。",
+		"de": "Wandle PDF-, Office- und EPUB-Dateien, Webseiten, Bilder, Audio und Videos in sauberes Markdown für KI-Agenten um. Der schnelle MCP-Server und die CLI laufen lokal, ohne Uploads oder API-Schlüssel.",
+		"es": "Convierte PDF, Word, PowerPoint, Excel, EPUB, páginas web, imágenes, audio y vídeo en Markdown listo para agentes de IA. El servidor MCP y la interfaz de línea de comandos se ejecutan en tu equipo, sin subir archivos ni pedir claves de API.",
+		"fr": "Convertissez PDF, documents Office, EPUB, pages web, images, fichiers audio et vidéos en Markdown prêt pour vos agents IA. Le serveur MCP et la ligne de commande fonctionnent sur votre appareil, sans envoi de fichiers ni clé API.",
+		"ja": "PDF、Office 文書、EPUB、Web ページ、画像、音声、動画を AI エージェントが読みやすい Markdown に変換。MCP サーバーと CLI は端末上で動作し、アップロードも API キーも不要です。",
+		"ko": "PDF, Office 문서, EPUB, 웹페이지, 이미지, 오디오, 동영상을 AI 에이전트가 읽기 좋은 Markdown으로 변환하세요. MCP 서버와 CLI 모두 기기에서 실행되며 업로드나 API 키가 필요 없어요.",
+		"pt-BR": "Converta PDFs, documentos do Office, EPUBs, páginas da web, imagens, áudios e vídeos em Markdown para agentes de IA. O servidor MCP e a CLI rodam no seu dispositivo, sem enviar arquivos nem exigir chave de API.",
+		"zh-Hans": "将 PDF、Office 文档、EPUB、网页、图片、音频和视频转换成适合 AI 智能体读取的 Markdown。MCP 服务器和命令行工具都在本机运行，无需上传文件或提供 API 密钥。"
 	}
 }

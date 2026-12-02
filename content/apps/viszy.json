@@ -6,14 +6,35 @@
 	},
 	"category": {
 		"en": "Tools for sellers",
-		"zh-Hant": "賣家工具"
+		"zh-Hant": "賣家工具",
+		"de": "Werkzeuge für den Onlinehandel",
+		"es": "Herramientas para vendedores",
+		"fr": "Outils pour les vendeurs",
+		"ja": "ネットショップ運営ツール",
+		"ko": "판매자 도구",
+		"pt-BR": "Ferramentas para lojistas",
+		"zh-Hans": "卖家工具"
 	},
 	"tagline": {
 		"en": "Turn one photo into product images and promo videos for your shop.",
-		"zh-Hant": "用一張相片，為網店製作商品圖和宣傳短片。"
+		"zh-Hant": "用一張相片，為網店製作商品圖和宣傳短片。",
+		"de": "Erstelle aus einem einzigen Foto Produktbilder und Werbevideos für deinen Onlineshop.",
+		"es": "Convierte una sola foto en imágenes de producto y vídeos promocionales para tu tienda.",
+		"fr": "À partir d’une seule photo, créez des visuels de produit et des vidéos promotionnelles pour votre boutique.",
+		"ja": "写真 1 枚から、ネットショップ向けの商品画像や宣伝動画を作れます。",
+		"ko": "사진 한 장으로 쇼핑몰에 올릴 상품 이미지와 홍보 영상을 만드세요.",
+		"pt-BR": "Transforme uma única foto em imagens de produto e vídeos promocionais para sua loja.",
+		"zh-Hans": "只用一张照片，就能为你的网店制作商品图片和宣传视频。"
 	},
 	"external": "https://viszy.ai",
-	"externalZhHant": "https://viszy.ai/zh-TW",
+	"externalLocales": {
+		"de": "https://viszy.ai/de",
+		"es": "https://viszy.ai/es",
+		"fr": "https://viszy.ai/fr",
+		"ja": "https://viszy.ai/ja",
+		"ko": "https://viszy.ai/ko",
+		"zh-Hant": "https://viszy.ai/zh-TW"
+	},
 	"icon": "hub-icon.png",
 	"services": ["Hosting", "Data"],
 	"privacy": {

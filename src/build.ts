@@ -10,13 +10,13 @@ import {
 	type AppContent,
 	appAssets,
 	ContentError,
-	LOCALES,
 	type Publisher,
 	type Tool,
 	validateApp,
 	validatePublisher,
 	validateTool,
 } from './content'
+import { APP_LOCALES, LOCALES } from './locales'
 import {
 	appLanding,
 	appleAppSiteAssociation,
@@ -88,6 +88,8 @@ export async function renderSite({ publisher, apps, tools }: Site): Promise<Map<
 	const html = (path: string, body: string) => files.set(join(path.slice(1), 'index.html'), body)
 	for (const locale of LOCALES) {
 		html(localized(locale, '/apps'), appsIndex(apps, tools, locale, publisher))
+	}
+	for (const locale of APP_LOCALES) {
 		for (const app of apps) {
 			if (app.external && !app.publisherPages) continue
 			const base = localized(locale, `/apps/${app.slug}`)

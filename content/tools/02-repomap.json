@@ -3,6 +3,13 @@
 	"url": "https://github.com/SylphxAI/repomap",
 	"summary": {
 		"en": "A map of your codebase for AI agents: code graph, search, call paths and change impact. No API key.",
-		"zh-Hant": "為 AI 代理而設的程式碼地圖：程式碼關係圖、搜尋、呼叫路徑及改動影響。無需 API 金鑰。"
+		"zh-Hant": "為 AI 代理而設的程式碼地圖：程式碼關係圖、搜尋、呼叫路徑及改動影響。無需 API 金鑰。",
+		"de": "Gib KI-Agenten einen Überblick über deinen Code: Code-Graph, Suche, Aufrufpfade und die Folgen von Änderungen. Kein API-Schlüssel nötig.",
+		"es": "Dale a tu agente de IA un mapa del código: grafo, búsqueda, rutas de llamadas e impacto de los cambios. No necesitas una clave de API.",
+		"fr": "Donnez à vos agents IA une carte du code : graphe, recherche, chemins d’appel et impact des modifications. Aucune clé API nécessaire.",
+		"ja": "AI エージェントがコードベースを把握できるように。コードの関係をグラフで示し、検索や呼び出し経路の確認、変更の影響調査ができます。API キーは不要です。",
+		"ko": "AI 에이전트가 코드 구조를 파악할 수 있도록 코드 그래프, 검색, 호출 경로, 변경 영향 분석을 제공합니다. API 키는 필요 없어요.",
+		"pt-BR": "Dê aos agentes de IA um mapa do seu código: grafo, busca, caminhos de chamadas e impacto das alterações. Não precisa de chave de API.",
+		"zh-Hans": "给 AI 智能体一张代码地图：查看代码关系图、搜索代码、追踪调用路径，分析改动的影响。无需 API 密钥。"
 	}
 }

@@ -3,10 +3,17 @@
  * `content/`; a missing translation or a malformed field fails the build.
  */
 
-export const LOCALES = ['en', 'zh-Hant'] as const
-export type Locale = (typeof LOCALES)[number]
-/** A string in every served language. */
-export type Text = Record<Locale, string>
+import {
+	APP_LOCALES,
+	type AppLocale,
+	LOCALES,
+	type Locale,
+	type LocalizedText,
+	localeSegment,
+} from './locales'
+
+/** Copy for full standalone app pages. */
+export type Text = Record<AppLocale, string>
 
 /** Platform services an app may name as what it runs on. */
 export const PLATFORM_SERVICES = [
@@ -25,14 +32,14 @@ export type PlatformService = (typeof PLATFORM_SERVICES)[number]
 export interface Tool {
 	name: string
 	url: string
-	summary: Text
+	summary: LocalizedText
 }
 
 export interface Publisher {
 	legalName: string
 	companyNumber: string
 	registeredOffice: string
-	jurisdiction: Text
+	jurisdiction: LocalizedText
 	contactEmail: string
 	site: string
 }
@@ -82,13 +89,13 @@ export interface PlanTier {
 
 export interface AppContent {
 	slug: string
-	name: Text
-	category: Text
-	tagline: Text
+	name: { en: string } & Partial<LocalizedText>
+	category: LocalizedText
+	tagline: LocalizedText
 	/** An app with its own site: the index links there. */
 	external?: string
-	/** Verified Traditional Chinese landing, if the external site has one. */
-	externalZhHant?: string
+	/** Verified localized landings on the product site, when published. */
+	externalLocales?: Partial<Record<Exclude<Locale, 'en'>, string>>
 	/** Also build local publisher pages, retaining the product’s authoritative policies. */
 	publisherPages?: { privacy: Text; terms: Text }
 	/**
@@ -122,7 +129,7 @@ export interface AppContent {
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 /** Path segments under `/apps` that are not apps: language twins and assets. */
-const RESERVED_SLUGS = new Set(['zh-hant', '_assets'])
+const RESERVED_SLUGS = new Set([...LOCALES.map(localeSegment), '_assets'])
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const EMAIL = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/
 const APPLE_APP_ID = /^[A-Z0-9]{10}\.[A-Za-z0-9.-]+$/
@@ -137,14 +144,21 @@ function fail(where: string, message: string): never {
 	throw new ContentError(`${where}: ${message}`)
 }
 
-function text(value: unknown, where: string): Text {
+function translated<L extends Locale>(
+	value: unknown,
+	where: string,
+	locales: readonly L[],
+): Record<L, string> {
 	if (typeof value !== 'object' || value === null) fail(where, 'expected a translated string')
-	for (const locale of LOCALES) {
+	for (const locale of locales) {
 		const s = (value as Record<string, unknown>)[locale]
 		if (typeof s !== 'string' || s.trim() === '') fail(where, `missing ${locale} text`)
 	}
-	return value as Text
+	return value as Record<L, string>
 }
+
+const text = (value: unknown, where: string) => translated(value, where, APP_LOCALES)
+const hubText = (value: unknown, where: string) => translated(value, where, LOCALES)
 
 function url(value: unknown, where: string): string {
 	if (typeof value !== 'string') fail(where, 'expected a URL')
@@ -164,7 +178,7 @@ export function validateTool(value: unknown, where: string): Tool {
 	if (typeof tool?.name !== 'string' || tool.name.trim() === '') fail(where, 'expected a tool name')
 	const link = url(tool.url, `${where}.url`)
 	if (!link.startsWith('https://')) fail(where, 'expected an https:// tool link')
-	return { name: tool.name, url: link, summary: text(tool.summary, `${where}.summary`) }
+	return { name: tool.name, url: link, summary: hubText(tool.summary, `${where}.summary`) }
 }
 
 function email(value: unknown, where: string): string {
@@ -185,7 +199,7 @@ function asset(value: unknown, where: string): string {
 function picture(value: unknown, where: string): Picture {
 	const p = value as Picture
 	const src = text(p?.src, `${where}.src`)
-	for (const locale of LOCALES) asset(src[locale], `${where}.src.${locale}`)
+	for (const locale of APP_LOCALES) asset(src[locale], `${where}.src.${locale}`)
 	text(p.alt, `${where}.alt`)
 	for (const key of ['width', 'height'] as const) {
 		if (!Number.isInteger(p[key]) || p[key] <= 0) fail(where, `${key} must be a positive integer`)
@@ -199,7 +213,7 @@ export function appAssets(app: AppContent): string[] {
 	if (app.icon) files.add(app.icon)
 	for (const p of [app.hero, ...(app.screenshots?.items ?? [])]) {
 		if (!p) continue
-		for (const locale of LOCALES) files.add(p.src[locale])
+		for (const locale of APP_LOCALES) files.add(p.src[locale])
 	}
 	return [...files]
 }
@@ -209,9 +223,12 @@ export function validateApp(raw: unknown, file: string): AppContent {
 	if (typeof app.slug !== 'string' || !SLUG.test(app.slug)) fail(file, 'slug must be kebab-case')
 	if (RESERVED_SLUGS.has(app.slug)) fail(file, `slug ${app.slug} is a reserved path segment`)
 	if (!file.endsWith(`/${app.slug}.json`)) fail(file, `file name must be ${app.slug}.json`)
-	text(app.name, `${file} name`)
-	text(app.category, `${file} category`)
-	text(app.tagline, `${file} tagline`)
+	translated(app.name, `${file} name`, [
+		'en',
+		...LOCALES.filter((l) => l !== 'en' && app.name?.[l] !== undefined),
+	])
+	hubText(app.category, `${file} category`)
+	hubText(app.tagline, `${file} tagline`)
 	if ('source' in app) fail(file, 'app content must not include repository provenance')
 	if (app.services !== undefined) {
 		if (!Array.isArray(app.services) || app.services.length === 0)
@@ -222,29 +239,30 @@ export function validateApp(raw: unknown, file: string): AppContent {
 		if (new Set(app.services).size !== app.services.length) fail(file, 'services repeat')
 	}
 	if (app.icon !== undefined) asset(app.icon, `${file} icon`)
-	if (app.externalZhHant !== undefined) {
-		const at = `${file} externalZhHant`
-		const href = url(app.externalZhHant, at)
-		if (
-			!href.startsWith('https://') ||
-			typeof app.external !== 'string' ||
-			!app.external.startsWith('https://')
-		) {
-			fail(at, 'expected HTTPS landings for both locales')
-		}
-		const base = new URL(url(app.external, `${file} external`))
-		const localized = new URL(href)
-		if (localized.origin !== base.origin || localized.pathname === base.pathname) {
-			fail(at, 'expected a distinct landing path on the same site')
+	if (app.external !== undefined) url(app.external, `${file} external`)
+	if (app.externalLocales !== undefined) {
+		const at = `${file} externalLocales`
+		if (!app.external?.startsWith('https://')) fail(at, 'expected an HTTPS product site')
+		if (!app.externalLocales || typeof app.externalLocales !== 'object' || Array.isArray(app.externalLocales))
+			fail(at, 'expected a locale map')
+		const base = new URL(app.external)
+		for (const [locale, value] of Object.entries(app.externalLocales)) {
+			if (locale === 'en' || !LOCALES.includes(locale as Locale))
+				fail(at, 'expected a supported alternate locale')
+			const href = url(value, `${at}.${locale}`)
+			if (!href.startsWith('https://')) fail(at, 'expected an HTTPS landing')
+			const target = new URL(href)
+			if (target.origin !== base.origin || target.pathname === base.pathname) {
+				fail(at, 'expected a distinct landing path on the same site')
+			}
 		}
 	}
-	if (app.external !== undefined) url(app.external, `${file} external`)
 	if (app.publisherPages !== undefined) {
 		if (!app.external?.startsWith('https://')) fail(file, 'publisherPages requires an external HTTPS site')
 		const origin = new URL(app.external).origin
 		for (const kind of ['privacy', 'terms'] as const) {
 			const links = text(app.publisherPages?.[kind], `${file} publisherPages.${kind}`)
-			for (const locale of LOCALES) {
+			for (const locale of APP_LOCALES) {
 				const at = `${file} publisherPages.${kind}.${locale}`
 				const href = url(links[locale], at)
 				if (!href.startsWith('https://') || new URL(href).origin !== origin) {
@@ -352,7 +370,7 @@ export function validatePublisher(raw: unknown, file: string): Publisher {
 	for (const key of ['legalName', 'companyNumber', 'registeredOffice'] as const) {
 		if (typeof p[key] !== 'string' || p[key] === '') fail(file, key)
 	}
-	text(p.jurisdiction, `${file} jurisdiction`)
+	hubText(p.jurisdiction, `${file} jurisdiction`)
 	email(p.contactEmail, `${file} contactEmail`)
 	url(p.site, `${file} site`)
 	return p

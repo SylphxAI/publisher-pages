@@ -201,7 +201,9 @@ describe('content validation', () => {
 	})
 
 	test('rejects a slug that is a reserved path segment', () => {
-		expect(() => validateApp({ ...valid, slug: 'zh-hant' }, file('zh-hant'))).toThrow(/reserved/)
+		for (const slug of ['de', 'fr', 'es', 'pt-br', 'ja', 'ko', 'zh-hans', 'zh-hant']) {
+			expect(() => validateApp({ ...valid, slug }, file(slug))).toThrow(/reserved/)
+		}
 	})
 
 	test('rejects a deep link outside the app path', () => {
@@ -213,8 +215,8 @@ describe('content validation', () => {
 		const external = {
 			slug: 'elsewhere',
 			name: { en: 'Elsewhere', 'zh-Hant': '別處' },
-			category: { en: 'Tools', 'zh-Hant': '工具' },
-			tagline: { en: 'Has its own site.', 'zh-Hant': '有自己的網站。' },
+			category: valid.category,
+			tagline: valid.tagline,
 			external: 'https://example.com',
 		}
 		expect(validateApp(external, file('elsewhere')).external).toBe('https://example.com')

@@ -3,8 +3,9 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"build": "bun src/build.ts && bun run check:public",
+		"build": "bun src/build.ts && bun run check:public && bun run check:english",
 		"check:public": "bun scripts/check-public-artifacts.ts",
+		"check:english": "bun scripts/check-global-english.ts",
 		"test": "bun test",
 		"check": "biome check . && tsc --noEmit && bun test",
 		"serve": "bun run build && docker build -t publisher-pages . && docker run --rm -p 8080:8080 publisher-pages"

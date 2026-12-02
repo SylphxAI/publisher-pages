@@ -2,7 +2,8 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { loadSite, renderSite } from '../src/build'
-import { ContentError, LOCALES, PLATFORM_SERVICES, validateApp } from '../src/content'
+import { PLATFORM_SERVICES, validateApp } from '../src/content'
+import { APP_LOCALES } from '../src/locales'
 import { hubApps, runsOnSylphx } from '../src/render'
 
 const site = await loadSite()
@@ -202,13 +203,15 @@ describe('services field', () => {
 	const base = {
 		slug: 'x',
 		name: { en: 'X', 'zh-Hant': 'X' },
-		category: { en: 'c', 'zh-Hant': 'c' },
-		tagline: { en: 't', 'zh-Hant': 't' },
+		category: site.apps[0]?.category,
+		tagline: site.apps[0]?.tagline,
 		external: 'https://example.com',
 	}
 	test('rejects an unknown or empty list', () => {
-		expect(() => validateApp({ ...base, services: ['Bogus'] }, 'content/apps/x.json')).toThrow(ContentError)
-		expect(() => validateApp({ ...base, services: [] }, 'content/apps/x.json')).toThrow(ContentError)
+		expect(() => validateApp({ ...base, services: ['Bogus'] }, 'content/apps/x.json')).toThrow(
+			/unknown platform service/,
+		)
+		expect(() => validateApp({ ...base, services: [] }, 'content/apps/x.json')).toThrow(/non-empty list/)
 	})
 	test('rejects repository provenance in a public content record', () => {
 		expect(() => validateApp({ ...base, source: { repo: 'private/repo' } }, 'content/apps/x.json')).toThrow(
@@ -286,7 +289,7 @@ describe('Puzzled is now Tryit', () => {
 })
 
 test('Karozy has bilingual publisher pages with support and authoritative policy links', () => {
-	for (const locale of LOCALES) {
+	for (const locale of APP_LOCALES) {
 		const zh = locale === 'zh-Hant'
 		const prefix = zh ? 'apps/zh-hant/karozy' : 'apps/karozy'
 		const product = zh ? 'https://karozy.ai/zh-HK' : 'https://karozy.ai'
