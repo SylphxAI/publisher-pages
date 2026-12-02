@@ -84,10 +84,5 @@
 				]
 			}
 		]
-	},
-	"source": {
-		"repo": "SylphxAI/karaoke",
-		"path": "sylphx.toml",
-		"note": "Hosting, Auth and Money from the project manifest. Copy follows karozy.ai and its privacy policy; icon from apps/web/public/icon.svg. Audio AI runs locally, not on Sylphx AI."
 	}
 }

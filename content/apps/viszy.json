@@ -107,10 +107,5 @@
 				}
 			}
 		]
-	},
-	"source": {
-		"repo": "SylphxAI/viszy.ai",
-		"path": "publisher/app.json",
-		"note": "Copied from SylphxAI/viszy.ai@75df046dcfbe3ce27b7436ff462999590993fbe4 publisher/app.json. Manually authored from SylphxAI/viszy.ai@8ba2235ddf78231b2f8890fa2589f8035a438453: src/content/legal/documents.ts (Privacy Policy v2.4.0, updated 2026-10-01), src/lib/company.ts, src/app/support/page.tsx, crates/viszy-api/src/support.rs, crates/viszy-api/src/public_api.rs, crates/viszy-api/src/public_upload.rs and src/lib/analytics/client.ts. Services: sylphx.toml. No response-time or retention promises added."
 	}
 }

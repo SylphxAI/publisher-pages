@@ -2,7 +2,7 @@ name: ci
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
   merge_group:
   workflow_dispatch:
 
@@ -42,6 +42,9 @@ jobs:
           bun-version: 1.4.0
       - run: bun install --frozen-lockfile
       - run: bun run check
+      # Ready PRs and trunk run this in Verify; guard the exact merge tree too.
+      - run: bun run build
+        if: github.event_name == 'merge_group' || github.event.pull_request.draft
 
   # Checks the lines a pull request or merge group adds.
   zh-hant:
