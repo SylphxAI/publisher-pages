@@ -173,15 +173,17 @@ test('Number Grove links to the local landing, marked coming soon and with no se
 	expect(hubApps(site.apps).at(-1)?.slug).toBe('number-grove')
 })
 
-test('Pixzy retains the Chrome extension identity; product photos belong to Viszy', () => {
+test('Pixzy cleans up Google Photos and restores photos; product photography belongs to Viszy', () => {
 	const pixzy = index.find((e) => e.slug === 'pixzy')
 	expect(pixzy?.name).toBe('Pixzy')
 	expect(pixzy?.url).toBe('https://pixzy.ai')
-	expect(String(pixzy?.summary)).toContain('Google Photos Delete Tool')
+	expect(String(pixzy?.summary)).toContain('Google Photos on-device')
+	expect(String(pixzy?.summary)).toContain('AI HD photo restore')
 	for (const page of [hub, zhHub]) {
 		expect(card(page, 'pixzy')).toContain('>Pixzy</h2>')
-		expect(card(page, 'pixzy')).toContain('Google Photos Delete Tool')
+		expect(card(page, 'pixzy')).toContain('Google')
 	}
+	expect(card(zhHub, 'pixzy')).toContain('AI 高清相片修復')
 	expect(card(zhHub, 'viszy')).toContain('用一張相片，為網店製作商品圖和宣傳短片')
 })
 
