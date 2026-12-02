@@ -280,11 +280,10 @@ export function appsIndex(apps: AppContent[], tools: Tool[], locale: Locale, pub
 					<img class="app-mark" src="${assetUrl(app.slug, app.icon)}" alt="" width="48" height="48" decoding="async">
 					<span class="card-arrow" aria-hidden="true">${app.external ? '↗' : '→'}</span>
 					<div class="app-card-copy">
-						<span class="app-category">${escapeHtml(app.category[locale])}</span>
 						<h3 id="${id}">${escapeHtml(appName(app, locale))}</h3>
+						<div class="app-card-meta"><span class="app-category">${escapeHtml(app.category[locale])}</span><span class="tag" id="${id}-platform">${platform}</span>${englishOnly ? `<span class="site-language" id="${id}-language">${t('englishSite')}</span>` : ''}</div>
 					</div>
 					<p id="${id}-summary">${escapeHtml(app.tagline[locale])}</p>
-					<div class="app-card-meta"><span class="tag" id="${id}-platform">${platform}</span>${englishOnly ? `<span class="site-language" id="${id}-language">${t('englishSite')}</span>` : ''}</div>
 				</a>
 			</li>`
 			})

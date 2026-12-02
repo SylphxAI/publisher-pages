@@ -51,14 +51,21 @@ try {
 				.evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0)),
 			true,
 		)
-		const fullyVisibleApps = await page.locator('#catalog-apps .app-card').evaluateAll(
-			(cards) =>
-				cards.filter((card) => {
-					const bounds = card.getBoundingClientRect()
-					return bounds.height > 0 && bounds.top >= 0 && bounds.bottom <= innerHeight
-				}).length,
+		const fold = await page.locator('#catalog-apps .app-card').evaluateAll((cards) => ({
+			height: innerHeight,
+			scrollY,
+			cards: cards.map((card) => {
+				const { top, bottom } = card.getBoundingClientRect()
+				return { top, bottom }
+			}),
+		}))
+		const fullyVisibleApps = fold.cards.filter(
+			({ top, bottom }) => bottom > top && top >= 0 && bottom <= fold.height,
+		).length
+		assert.ok(
+			fullyVisibleApps >= (mobile ? 3 : 6),
+			`Only ${fullyVisibleApps} app cards fit above the fold: ${JSON.stringify(fold)}`,
 		)
-		assert.ok(fullyVisibleApps >= (mobile ? 3 : 6), `Only ${fullyVisibleApps} app cards fit above the fold`)
 		if (screenshots) {
 			await mkdir(screenshots, { recursive: true })
 			await page.screenshot({ path: join(screenshots, mobile ? 'mobile-after.png' : 'desktop-after.png') })
