@@ -44,17 +44,17 @@ describe('/apps/index.json', () => {
 		expect(new Set(index.map((e) => e.slug)).size).toBe(index.length)
 	})
 
-	test('publishes the live Karozy site without listing coming-soon or separate-entity products', () => {
-		expect(index.find((entry) => entry.slug === 'karozy')).toEqual({
-			slug: 'karozy',
-			name: 'Karozy',
-			url: 'https://karozy.ai',
+	test('publishes the live Vozzy site without listing coming-soon or separate-entity products', () => {
+		expect(index.find((entry) => entry.slug === 'vozzy')).toEqual({
+			slug: 'vozzy',
+			name: 'Vozzy',
+			url: 'https://vozzy.ai',
 			summary: 'Sing along on YouTube with real-time AI vocal removal on your device and synced lyrics.',
 			services: ['Hosting', 'Auth', 'Money'],
 		})
-		const karozy = site.apps.find((app) => app.slug === 'karozy')
-		if (!karozy) throw new Error('missing Karozy content')
-		expect(runsOnSylphx([{ ...karozy, availability: { status: 'coming-soon', stores: [] } }])).toEqual([])
+		const vozzy = site.apps.find((app) => app.slug === 'vozzy')
+		if (!vozzy) throw new Error('missing Vozzy content')
+		expect(runsOnSylphx([{ ...vozzy, availability: { status: 'coming-soon', stores: [] } }])).toEqual([])
 		for (const slug of ['number-grove', 'nutri', 'epiow', 'ozyrix']) {
 			expect(index.some((entry) => entry.slug === slug)).toBe(false)
 		}
@@ -134,7 +134,7 @@ test('all locales show only verified access modes, distinguishing previews from 
 		const page = files.get(slug ? `apps/${slug}/index.html` : 'apps/index.html') ?? ''
 		const copy = HUB[locale]
 		for (const [app, label] of Object.entries({
-			karozy: copy.webDemo,
+			vozzy: copy.webDemo,
 			luzzy: copy.web,
 			mark: copy.web,
 			'number-grove': copy.comingSoon,
@@ -151,7 +151,7 @@ test('all locales show only verified access modes, distinguishing previews from 
 // Brand artwork approved for the directory. Future identity changes update the bytes and this receipt together.
 test('all nine brand marks retain the approved publisher artwork', () => {
 	const approved = Object.fromEntries(
-		`f8eff4808bc2c1433876fccae853f1c47cf70b143c4fa0e416401fa72264154a  karozy/icon.svg
+		`a7469d41e51bbe4ef425cfed5001da97129d6042ea981a43017b5f57c91cd281  vozzy/icon.svg
 09a4d273c9446ae0f07169fcac9a12937a74e4fb9d400f4cf3c905282fe09cda  luzzy/hub-icon.png
 bd06f725c92a2007200894b4151b436b4b73a78c5104b25b16ea577eb9200703  mark/hub-icon.png
 1e721c2b9862e2b905074ba2eb805d44952228a51ef2cc9a3302aeca93848ea8  number-grove/icon.svg
@@ -173,7 +173,7 @@ a5459b5ac0add43404213168b257d7786b781b7a84e65bd9f1def72ff393e0f8  tachyn/hub-ico
 
 test('the Chinese hub links both its cards and JSON-LD to the verified locales or labels the English fallbacks', () => {
 	const urls = {
-		karozy: 'https://karozy.ai/zh-HK',
+		vozzy: 'https://vozzy.ai/zh-HK',
 		luzzy: 'https://luzzy.chat/zh-Hant',
 		mark: 'https://mark.sylphx.com',
 		pixzy: 'https://pixzy.ai/zh-tw/',
@@ -346,11 +346,11 @@ describe('Puzzled is now Tryit', () => {
 	})
 })
 
-test('Karozy has bilingual publisher pages with support and authoritative policy links', () => {
+test('Vozzy has bilingual publisher pages with support and authoritative policy links', () => {
 	for (const locale of APP_LOCALES) {
 		const zh = locale === 'zh-Hant'
-		const prefix = zh ? 'apps/zh-hant/karozy' : 'apps/karozy'
-		const product = zh ? 'https://karozy.ai/zh-HK' : 'https://karozy.ai'
+		const prefix = zh ? 'apps/zh-hant/vozzy' : 'apps/vozzy'
+		const product = zh ? 'https://vozzy.ai/zh-HK' : 'https://vozzy.ai'
 		for (const path of ['', '/privacy', '/terms', '/support']) {
 			const page = files.get(`${prefix}${path}/index.html`) ?? ''
 			expect(page).toContain(`<html lang="${locale}">`)
@@ -358,14 +358,14 @@ test('Karozy has bilingual publisher pages with support and authoritative policy
 			expect(page).toContain('mailto:hi@sylphx.com')
 			if (path !== '/support') expect(page).toContain(`href="${product}${path}"`)
 		}
-		expect(files.get(`${prefix}/support/index.html`)).toContain('mailto:hi@sylphx.com?subject=Karozy')
+		expect(files.get(`${prefix}/support/index.html`)).toContain('mailto:hi@sylphx.com?subject=Vozzy')
 	}
 })
 
 test('standalone publisher pages require same-site legal links in both languages', () => {
-	const app = site.apps.find((app) => app.slug === 'karozy')
-	if (!app?.publisherPages) throw new Error('missing Karozy publisher pages')
-	const file = 'content/apps/karozy.json'
+	const app = site.apps.find((app) => app.slug === 'vozzy')
+	if (!app?.publisherPages) throw new Error('missing Vozzy publisher pages')
+	const file = 'content/apps/vozzy.json'
 	const { privacy, terms } = app.publisherPages
 	expect(() => validateApp({ ...app, publisherPages: { terms, privacy: { en: privacy.en } } }, file)).toThrow(
 		/missing zh-Hant/,
