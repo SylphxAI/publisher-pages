@@ -119,8 +119,8 @@ test('the English HTML and JSON use the same verified global Tachyn copy without
 	expect(html).toContain(escapeHtml(entry?.summary ?? 'missing Tachyn'))
 })
 
-test('Karozy describes optional pronunciation guides neutrally in its English edition', () => {
-	const english = textAt('apps/karozy/index.html')
+test('Vozzy describes optional pronunciation guides neutrally in its English edition', () => {
+	const english = textAt('apps/vozzy/index.html')
 	expect(english).toContain('with optional phonetic pronunciation guides where supported')
 	expect(globalEnglishViolations(english)).toEqual([])
 })

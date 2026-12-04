@@ -1,6 +1,6 @@
 {
-	"slug": "karozy",
-	"name": { "en": "Karozy", "zh-Hant": "Karozy" },
+	"slug": "vozzy",
+	"name": { "en": "Vozzy", "zh-Hant": "Vozzy" },
 	"category": {
 		"en": "Karaoke",
 		"zh-Hant": "卡拉 OK",
@@ -24,23 +24,23 @@
 		"pt-BR": "Cante junto no YouTube: a IA remove os vocais em tempo real no seu dispositivo, e a letra acompanha a música.",
 		"zh-Hans": "跟着 YouTube 唱歌：AI 直接在你的设备上实时消除原唱，歌词随音乐同步显示。"
 	},
-	"external": "https://karozy.ai",
+	"external": "https://vozzy.ai",
 	"externalLocales": {
-		"ja": "https://karozy.ai/ja",
-		"ko": "https://karozy.ai/ko",
-		"zh-Hans": "https://karozy.ai/zh-CN",
-		"zh-Hant": "https://karozy.ai/zh-HK"
+		"ja": "https://vozzy.ai/ja",
+		"ko": "https://vozzy.ai/ko",
+		"zh-Hans": "https://vozzy.ai/zh-CN",
+		"zh-Hant": "https://vozzy.ai/zh-HK"
 	},
 	"publisherPages": {
-		"privacy": { "en": "https://karozy.ai/privacy", "zh-Hant": "https://karozy.ai/zh-HK/privacy" },
-		"terms": { "en": "https://karozy.ai/terms", "zh-Hant": "https://karozy.ai/zh-HK/terms" }
+		"privacy": { "en": "https://vozzy.ai/privacy", "zh-Hant": "https://vozzy.ai/zh-HK/privacy" },
+		"terms": { "en": "https://vozzy.ai/terms", "zh-Hant": "https://vozzy.ai/zh-HK/terms" }
 	},
 	"services": ["Hosting", "Auth", "Money"],
 	"icon": "icon.svg",
 	"description": [
 		{
-			"en": "Karozy is a desktop browser extension for YouTube and YouTube Music. Try the demo on karozy.ai and check which browser stores currently offer the extension.",
-			"zh-Hant": "Karozy 是適用於 YouTube 和 YouTube Music 的桌面瀏覽器擴充功能。前往 karozy.ai 試玩示範，並查看哪些瀏覽器商店已開放安裝。"
+			"en": "Vozzy is a desktop browser extension for YouTube and YouTube Music. Try the demo on vozzy.ai and check which browser stores currently offer the extension.",
+			"zh-Hant": "Vozzy 是適用於 YouTube 和 YouTube Music 的桌面瀏覽器擴充功能。前往 vozzy.ai 試玩示範，並查看哪些瀏覽器商店已開放安裝。"
 		}
 	],
 	"features": [
@@ -63,10 +63,10 @@
 		"email": "hi@sylphx.com",
 		"faq": [
 			{
-				"q": { "en": "Can I use Karozy on my phone?", "zh-Hant": "可以在手機上使用 Karozy 嗎？" },
+				"q": { "en": "Can I use Vozzy on my phone?", "zh-Hant": "可以在手機上使用 Vozzy 嗎？" },
 				"a": {
-					"en": "Karozy is designed for desktop Chrome, Edge and Firefox, not mobile browsers or TV apps. Check karozy.ai for current store availability.",
-					"zh-Hant": "Karozy 適用於桌面版 Chrome、Edge 和 Firefox，不支援手機瀏覽器或電視 App。請到 karozy.ai 查看各商店的上架狀態。"
+					"en": "Vozzy is designed for desktop Chrome, Edge and Firefox, not mobile browsers or TV apps. Check vozzy.ai for current store availability.",
+					"zh-Hant": "Vozzy 適用於桌面版 Chrome、Edge 和 Firefox，不支援手機瀏覽器或電視 App。請到 vozzy.ai 查看各商店的上架狀態。"
 				}
 			},
 			{
@@ -75,8 +75,8 @@
 					"zh-Hant": "為甚麼沒有歌詞，或歌詞不準確？"
 				},
 				"a": {
-					"en": "Karozy uses timed captions when available and can look up lyrics via LRCLIB if you enable it. On-device transcription is approximate.",
-					"zh-Hant": "Karozy 會在有時間標記的字幕可用時採用字幕。你也可以開啟 LRCLIB 歌詞搜尋。由裝置即時轉錄的歌詞可能有誤。"
+					"en": "Vozzy uses timed captions when available and can look up lyrics via LRCLIB if you enable it. On-device transcription is approximate.",
+					"zh-Hant": "Vozzy 會在有時間標記的字幕可用時採用字幕。你也可以開啟 LRCLIB 歌詞搜尋。由裝置即時轉錄的歌詞可能有誤。"
 				}
 			}
 		]
@@ -84,16 +84,16 @@
 	"privacy": {
 		"updated": "2026-12-01",
 		"summary": {
-			"en": "Karozy processes playback audio on your device. It does not record or upload the music you play.",
-			"zh-Hant": "Karozy 在你的裝置上處理播放中的音訊，不會錄製或上傳你播放的音樂。"
+			"en": "Vozzy processes playback audio on your device. It does not record or upload the music you play.",
+			"zh-Hant": "Vozzy 在你的裝置上處理播放中的音訊，不會錄製或上傳你播放的音樂。"
 		},
 		"sections": [
 			{
 				"heading": { "en": "Optional lyrics lookup", "zh-Hant": "選用歌詞搜尋" },
 				"body": [
 					{
-						"en": "LRCLIB lookup is off by default. If you enable it and there are no timed captions, Karozy sends the song title and artist to LRCLIB, not your audio or video URL.",
-						"zh-Hant": "LRCLIB 歌詞搜尋預設關閉。如果你開啟此功能，而影片沒有附時間標記的字幕，Karozy 會傳送歌曲名稱和歌手名稱給 LRCLIB，不會傳送音訊或影片網址。"
+						"en": "LRCLIB lookup is off by default. If you enable it and there are no timed captions, Vozzy sends the song title and artist to LRCLIB, not your audio or video URL.",
+						"zh-Hant": "LRCLIB 歌詞搜尋預設關閉。如果你開啟此功能，而影片沒有附時間標記的字幕，Vozzy 會傳送歌曲名稱和歌手名稱給 LRCLIB，不會傳送音訊或影片網址。"
 					}
 				]
 			},
@@ -101,8 +101,8 @@
 				"heading": { "en": "Accounts, payments and analytics", "zh-Hant": "帳戶、付款和網站分析" },
 				"body": [
 					{
-						"en": "If you sign in, Karozy uses your account information to run your account and check paid access. Stripe handles payments. Website analytics and campaign measurement require your consent; the extension has no analytics or advertising code.",
-						"zh-Hant": "如果你登入，Karozy 會使用帳戶資料管理你的帳戶並確認付費權限。付款由 Stripe 處理。網站分析及廣告成效衡量須經你同意；擴充功能不含分析或廣告程式碼。"
+						"en": "If you sign in, Vozzy uses your account information to run your account and check paid access. Stripe handles payments. Website analytics and campaign measurement require your consent; the extension has no analytics or advertising code.",
+						"zh-Hant": "如果你登入，Vozzy 會使用帳戶資料管理你的帳戶並確認付費權限。付款由 Stripe 處理。網站分析及廣告成效衡量須經你同意；擴充功能不含分析或廣告程式碼。"
 					}
 				]
 			}
