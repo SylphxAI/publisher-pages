@@ -166,9 +166,9 @@ try {
 		assert.match(response?.headers()['content-security-policy'] ?? '', /script-src 'self'; style-src 'self'/)
 		assert.equal(await localized.locator('html').getAttribute('lang'), locale)
 		const search = localized.getByRole('searchbox', { name: HUB[locale].search })
-		await search.fill(locale === 'fr' ? 'karaoke' : 'Karozy') // Also match the accented French label.
+		await search.fill(locale === 'fr' ? 'karaoke' : 'Vozzy') // Also match the accented French label.
 		assert.equal(await localized.locator('[data-group]:visible').count(), 1, locale)
-		assert.equal(await localized.locator('.app-card:visible h3').innerText(), 'Karozy')
+		assert.equal(await localized.locator('.app-card:visible h3').innerText(), 'Vozzy')
 		assert.equal(await localized.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, locale)
 	}
 	await localized.locator('.language-picker summary').click()
