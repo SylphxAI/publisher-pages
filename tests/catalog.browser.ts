@@ -154,6 +154,44 @@ try {
 		assert.ok(metrics.INP !== undefined && metrics.INP < 50, 'INP must be measured and < 50 ms')
 		assert.equal(metrics.CLS, 0)
 		assert.deepEqual(errors, [])
+		const length = () => page.evaluate(() => history.length)
+		const baseline = await length()
+		const games = page.locator('button[value="gamesLearning"]')
+		await games.click()
+		const filtered = `${origin}/apps?category=gamesLearning`
+		assert.equal(page.url(), filtered)
+		await page.reload()
+		const checkGames = async () => {
+			assert.equal(await games.getAttribute('aria-pressed'), 'true')
+			assert.deepEqual(await page.locator('.app-card:visible h3').allTextContents(), [
+				'Tryit',
+				'Number Grove',
+			])
+			assert.equal(await count.innerText(), '2 results')
+		}
+		await checkGames()
+		assert.equal(await length(), baseline)
+		for (const back of ['browser', 'link']) {
+			await page.evaluate(() => window.scrollTo(0, 160))
+			const y = await page.evaluate(() => scrollY)
+			if (mobile) assert.ok(y > 0)
+			await page.getByRole('link', { name: 'Number Grove', exact: true }).click()
+			await page.waitForURL(`${origin}/apps/number-grove`)
+			assert.equal(await length(), baseline + 1)
+			if (back === 'browser') await page.goBack()
+			else {
+				await page.reload()
+				await page.locator('.crumbs a').first().click()
+			}
+			await page.waitForURL(filtered, { timeout: 5000 })
+			await checkGames()
+			assert.equal(await length(), baseline + 1)
+			assert.equal(await page.evaluate(() => scrollY), y)
+			console.log({ viewport, back, y, filtered })
+		}
+		await page.goto(`${origin}/apps`)
+		assert.equal(await count.innerText(), total)
+		assert.deepEqual(errors, [])
 		await page.close()
 	}
 
@@ -174,7 +212,12 @@ try {
 	await localized.locator('.language-picker summary').click()
 	await localized.locator('.language-picker [hreflang="de"]').click()
 	assert.equal(new URL(localized.url()).pathname, '/apps/de')
-	const nonCatalog = await localized.goto(`${origin}/apps/number-grove`)
+	const direct = await browser.newPage()
+	await direct.goto(`${origin}/apps/number-grove`)
+	await direct.locator('.crumbs a').first().click()
+	assert.equal(direct.url(), `${origin}/apps`)
+	await direct.close()
+	const nonCatalog = await localized.goto(`${origin}/apps/number-grove/privacy`)
 	assert.match(nonCatalog?.headers()['content-security-policy'] ?? '', /script-src 'none'/)
 	await localized.close()
 

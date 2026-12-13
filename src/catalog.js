@@ -47,12 +47,34 @@ function select(value) {
 	for (const button of buttons) button.setAttribute('aria-pressed', String(button.value === group))
 	render()
 }
-search.addEventListener('input', render)
-for (const button of buttons) button.addEventListener('click', () => select(button.value))
+// Replace the current entry, never add a step for each filter or keystroke.
+// Keep free text out of URLs and referrers. Native traversal restores scroll.
+function save() {
+	const url = new URL(location.href)
+	if (group === 'all') url.searchParams.delete('category')
+	else url.searchParams.set('category', group)
+	history.replaceState({ ...history.state, catalogSearch: search.value }, '', url)
+}
+function restore() {
+	const category = new URL(location.href).searchParams.get('category')
+	search.value = history.state?.catalogSearch ?? ''
+	select(buttons.some((button) => button.value === category) ? category : 'all')
+}
+search.addEventListener('input', () => {
+	render()
+	save()
+})
+for (const button of buttons)
+	button.addEventListener('click', () => {
+		select(button.value)
+		save()
+	})
 empty.querySelector('button').addEventListener('click', () => {
 	search.value = ''
 	search.focus({ preventScroll: true })
 	select('all')
+	save()
 })
-render()
+restore()
+window.addEventListener('popstate', restore)
 controls.inert = false

@@ -122,8 +122,8 @@ the shared allow-list; chat messages go through Notify.
 
 `nginx.conf` sends a strict Content Security Policy on every response:
 `default-src 'none'; style-src 'self'`, with `script-src 'none'` except on
-the nine catalog routes, where one local deferred script adds search and
-category filters. All listings and section links work without JavaScript. No
+the nine catalog routes (search and category filters) and app landing pages
+(return to the preceding catalog). Both use deferred local scripts. All listings and section links work without JavaScript. No
 inline script, `<style>`, `style=` attribute or event handler is permitted.
 
 `bun run test:browser` checks the running nginx site at `localhost:8080` (or

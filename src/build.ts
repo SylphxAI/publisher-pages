@@ -105,6 +105,7 @@ export async function renderSite({ publisher, apps, tools }: Site): Promise<Map<
 	files.set('apps/_assets/site.css', await Bun.file(join(ROOT, 'src/site.css')).text())
 	files.set('apps/_assets/directory.css', await Bun.file(join(ROOT, 'src/directory.css')).text())
 	files.set('apps/_assets/catalog.js', await Bun.file(join(ROOT, 'src/catalog.js')).text())
+	files.set('apps/_assets/catalog-back.js', await Bun.file(join(ROOT, 'src/catalog-back.js')).text())
 	files.set('apps/index.json', appsIndexJson(apps, publisher))
 	files.set('apps/404.html', notFound(publisher))
 	files.set('.well-known/apple-app-site-association', appleAppSiteAssociation(apps))

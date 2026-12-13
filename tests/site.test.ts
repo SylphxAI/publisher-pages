@@ -9,6 +9,7 @@ const site = await loadSite()
 const files = await renderSite(site)
 
 /** Structured data is a data block the browser never runs. */
+const backScript = '<script src="/apps/_assets/catalog-back.js" defer></script>'
 const catalogScript = '<script src="/apps/_assets/catalog.js" defer></script>'
 const withoutJsonLd = (html: string) =>
 	html.replace(/<script type="application\/ld\+json">[^<]*<\/script>/g, '')
@@ -116,7 +117,9 @@ describe('served pages', () => {
 	test('content text is escaped', () => {
 		for (const [path, body] of files) {
 			if (path.endsWith('.html'))
-				expect(withoutJsonLd(body).replace(catalogScript, '')).not.toContain('<script')
+				expect(withoutJsonLd(body).replace(catalogScript, '').replace(backScript, '')).not.toContain(
+					'<script',
+				)
 		}
 	})
 })
@@ -241,7 +244,7 @@ describe('content security policy', () => {
 		expect(policy).not.toMatch(/unsafe-(inline|eval|hashes)/)
 		expect(directive('script-src')).toEqual(['$publisher_script_src'])
 		expect(conf.split('map $request_uri $publisher_script_src {')[1]?.split('}')[0]?.trim()).toBe(
-			`default "'none'";\n  ~^/apps(?:/(?:de|es|fr|ja|ko|pt-br|zh-hans|zh-hant))?(?:\\?.*)?$ "'self'";`,
+			`default "'none'";\n  ~^/apps(?:/(?:de|es|fr|ja|ko|pt-br|zh-hans|zh-hant))?(?:\\?.*)?$ "'self'";\n  ~^/apps/(?:zh-hant/)?(?:number-grove|vozzy)(?:\\?.*)?$ "'self'";`,
 		)
 		expect(directive('style-src')).toEqual(["'self'"])
 		for (const d of ['object-src', 'base-uri', 'frame-ancestors']) expect(directive(d)).toEqual(["'none'"])
@@ -262,10 +265,15 @@ describe('content security policy', () => {
 		for (const [path, body] of pages) {
 			const catalog = /^apps\/(?:[\w-]+\/)?index\.html$/.test(path) && body.includes('class="directory"')
 			const markup = withoutJsonLd(body)
+			const landing = /^apps\/(?:zh-hant\/)?(?:number-grove|vozzy)\/index.html$/.test(path)
+			expect(markup.split(backScript)).toHaveLength(landing ? 2 : 1)
 			expect(markup.split(catalogScript)).toHaveLength(catalog ? 2 : 1)
 			expect({
 				path,
-				hit: markup.replace(catalogScript, '').match(/<script|<style|\sstyle=|\son[a-z]+=|javascript:/i)?.[0],
+				hit: markup
+					.replace(catalogScript, '')
+					.replace(backScript, '')
+					.match(/<script|<style|\sstyle=|\son[a-z]+=|javascript:/i)?.[0],
 			}).toEqual({
 				path,
 				hit: undefined,

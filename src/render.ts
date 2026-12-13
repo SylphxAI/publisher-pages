@@ -82,6 +82,7 @@ interface PageInput {
 	wide?: boolean
 	/** Browseable directory with optional client-side discovery. */
 	directory?: boolean
+	appLanding?: boolean
 	/** Social preview image (absolute path under a mounted prefix). */
 	image?: string
 	/** Structured data, written as one `application/ld+json` block (a data block: the CSP has no script). */
@@ -136,6 +137,7 @@ export function page({
 	themeSheet,
 	wide,
 	directory,
+	appLanding,
 	image,
 	jsonLd,
 }: PageInput): string {
@@ -181,7 +183,7 @@ export function page({
 		${image ? `<meta property="og:image" content="${publisher.site}${image}">\n\t\t` : ''}<meta name="color-scheme" content="light dark">
 		<link rel="stylesheet" href="${BRAND_SHEETS.tokens}">
 		<link rel="stylesheet" href="${BRAND_SHEETS.fonts}">
-		<link rel="stylesheet" href="${ASSET_PREFIX}/site.css">${directory ? `\n\t\t<link rel="stylesheet" href="${ASSET_PREFIX}/directory.css">` : ''}${themeSheet ? `\n\t\t<link rel="stylesheet" href="${themeSheet}">` : ''}${jsonLd ? `\n\t\t<script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>` : ''}${directory ? `\n\t\t<script src="${ASSET_PREFIX}/catalog.js" defer></script>` : ''}
+		<link rel="stylesheet" href="${ASSET_PREFIX}/site.css">${directory ? `\n\t\t<link rel="stylesheet" href="${ASSET_PREFIX}/directory.css">` : ''}${themeSheet ? `\n\t\t<link rel="stylesheet" href="${themeSheet}">` : ''}${jsonLd ? `\n\t\t<script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>` : ''}${directory || appLanding ? `\n\t\t<script src="${ASSET_PREFIX}/${directory ? 'catalog' : 'catalog-back'}.js" defer></script>` : ''}
 	</head>
 	<body${directory ? ' class="directory-page"' : ''}>
 		<a class="skip" href="#main">${copy.skip}</a>
@@ -508,6 +510,7 @@ ${app.support.faq.map((f) => `\t\t\t\t<details><summary>${e(f.q)}</summary><p>${
 		publisher,
 		themeSheet: themeSheetUrl(app),
 		wide: rich,
+		appLanding: true,
 		image: app.hero ? assetUrl(app.slug, app.hero.src[locale]) : undefined,
 	})
 }
