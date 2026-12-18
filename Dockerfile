@@ -7,6 +7,8 @@ COPY content content
 COPY src src
 COPY scripts/check-public-artifacts.ts scripts/check-global-english.ts scripts/
 COPY vendor/brand vendor/brand
+ARG LIVEOPS_PUBLIC_KEY
+ARG LIVEOPS_MANIFEST
 RUN bun run build
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine

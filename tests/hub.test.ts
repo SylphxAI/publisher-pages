@@ -60,11 +60,16 @@ describe('/apps/index.json', () => {
 		}
 	})
 
-	test('nginx serves public JSON with hourly caching and catalog-only read CORS', () => {
+	test('nginx serves public JSON with bounded stale revalidation and catalog-only read CORS', () => {
 		const conf = readFileSync(join(import.meta.dir, '../nginx.conf'), 'utf8')
 		const block = conf.split('location = /apps/index.json {')[1]?.split('\n  }')[0] ?? ''
 		expect(block).toContain('application/json')
-		expect(block).toContain('expires 1h')
+		expect(block).toContain('etag on;')
+		expect(block).not.toContain('expires')
+		expect(conf).toContain(String.raw`map "$status:$uri" $publisher_cache {
+  default "no-transform";
+  ~^(?:200|304):/apps/index\.json$ "public, max-age=300, stale-while-revalidate=60, no-transform";
+}`)
 		expect(block).toContain('if ($request_method = OPTIONS) { return 204; }')
 		expect(conf).toContain('map $uri $catalog_cors_origin {\n  default "";\n  ~^/apps/index\\.json$ *;\n}')
 		expect(conf).toContain(

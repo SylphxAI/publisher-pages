@@ -22,7 +22,7 @@ adding a tool does not require editing a list.
 |---|---|
 | `/apps` | Browsable directory of eligible Sylphx apps and open-source tools |
 | `/apps/{locale}` | Localized catalog: `de`, `es`, `fr`, `ja`, `ko`, `pt-br`, `zh-hans`, `zh-hant`; `/apps` is English and x-default |
-| `/apps/index.json` | The apps that run on Sylphx as `[{slug, name, url, summary, services}]`, cached one hour; public, credential-free browser reads |
+| `/apps/index.json` | The apps that run on Sylphx as `[{slug, name, url, summary, services}]`, ETag, fresh 300 seconds plus up to 60 seconds stale while revalidating; public, credential-free browser reads |
 | `/apps/{app}` | App landing page |
 | `/apps/{app}/privacy`, `/apps/{app}/terms`, `/apps/{app}/support` | Privacy policy, terms of use and support page |
 | `/apps/zh-hant/…` | Standalone landing, privacy, terms and support in Traditional Chinese |
@@ -116,6 +116,26 @@ the single `ci-ok` check. An `identifiers` job checks the lines a pull request
 or merge group adds for id generators and primary keys that are not UUIDv7.
 A `chat-senders` job fails a change that adds a direct chat-API host outside
 the shared allow-list; chat messages go through Notify.
+
+### Optional signed LiveOps notices
+
+The static build makes no LiveOps network requests. Leave both inputs unset for
+ordinary pages. To embed a notice, set these build environment variables (or
+Docker build arguments) together:
+
+- `LIVEOPS_PUBLIC_KEY`: trusted Ed25519 public key, base64 DER SPKI, pinned by
+  the build operator independently of the notice source.
+- `LIVEOPS_MANIFEST`: `base64(payload).base64(signature)` (standard padded
+  base64, 32768 characters total at most). Sign the exact UTF-8 JSON bytes
+  outside the build. The payload must contain `purpose` equal to
+  `publisher-pages/liveops/v1`, `catalogSha256` (lowercase hex SHA-256 of
+  the exact generated `dist/apps/index.json`, including its final newline),
+  `expiresAt` (Unix seconds), and `notices` such as `{"en":"New levels available"}`.
+
+Invalid or partial inputs abort the build. Each notice is escaped text (up to
+280 UTF-16 code units) on its locale's catalog only. Expiry gates publication,
+not display: rebuild and redeploy without the notice to remove it. Do not reuse
+a cached Docker build layer when checking expiry; use `docker build --no-cache`.
 
 `Dockerfile` builds the pages and serves `dist/` with nginx on port 8080;
 `sylphx.toml` deploys it on Sylphx Hosting.

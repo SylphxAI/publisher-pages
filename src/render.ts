@@ -259,7 +259,13 @@ export function appsIndexJson(apps: AppContent[], publisher: Publisher): string 
 	return `${JSON.stringify(entries, null, '\t')}\n`
 }
 
-export function appsIndex(apps: AppContent[], tools: Tool[], locale: Locale, publisher: Publisher): string {
+export function appsIndex(
+	apps: AppContent[],
+	tools: Tool[],
+	locale: Locale,
+	publisher: Publisher,
+	notice?: string,
+): string {
 	const copy = HUB[locale]
 	const listed = hubApps(apps)
 	const t = (key: keyof typeof HUB.en) => escapeHtml(copy[key])
@@ -310,7 +316,7 @@ export function appsIndex(apps: AppContent[], tools: Tool[], locale: Locale, pub
 	const total = listed.length + tools.length
 	const body = `			<header class="directory-heading">
 				<h1>${t('title')}</h1>
-				<p class="lede">${t('intro')}</p>
+				<p class="lede">${t('intro')}</p>${notice ? `<p>${escapeHtml(notice)}</p>` : ''}
 			</header>
 			<div class="directory-browse">
 				<nav class="directory-fallback" aria-label="${t('browse')}">

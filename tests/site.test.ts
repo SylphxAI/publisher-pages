@@ -36,7 +36,7 @@ describe('served pages', () => {
 
 	test('the origin prevents edge rewriting without page-level markers or scripts', () => {
 		const conf = readFileSync(join(import.meta.dir, '../nginx.conf'), 'utf8')
-		expect(conf).toContain('add_header Cache-Control "no-transform" always;')
+		expect(conf).toContain('add_header Cache-Control $publisher_cache always;')
 		for (const [path, body] of files) {
 			if (!path.endsWith('.html')) continue
 			expect(body, path).not.toMatch(/<!--\/?email_off-->|data-cfemail|\/cdn-cgi\//i)

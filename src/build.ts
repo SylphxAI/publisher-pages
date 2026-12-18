@@ -16,6 +16,7 @@ import {
 	validatePublisher,
 	validateTool,
 } from './content'
+import { liveOpsNotices } from './liveops'
 import { APP_LOCALES, LOCALES } from './locales'
 import {
 	appLanding,
@@ -83,11 +84,17 @@ export async function loadSite(contentDir = join(ROOT, 'content')): Promise<Site
 }
 
 /** Every file of the built site, keyed by its path under `dist/`. */
-export async function renderSite({ publisher, apps, tools }: Site): Promise<Map<string, string>> {
+export async function renderSite(
+	{ publisher, apps, tools }: Site,
+	publicKey?: string,
+	manifest?: string,
+): Promise<Map<string, string>> {
+	const catalog = appsIndexJson(apps, publisher)
+	const notices = liveOpsNotices(catalog, publicKey, manifest)
 	const files = new Map<string, string>()
 	const html = (path: string, body: string) => files.set(join(path.slice(1), 'index.html'), body)
 	for (const locale of LOCALES) {
-		html(localized(locale, '/apps'), appsIndex(apps, tools, locale, publisher))
+		html(localized(locale, '/apps'), appsIndex(apps, tools, locale, publisher, notices[locale]))
 	}
 	for (const locale of APP_LOCALES) {
 		for (const app of apps) {
@@ -107,7 +114,7 @@ export async function renderSite({ publisher, apps, tools }: Site): Promise<Map<
 	files.set('apps/_assets/landing.css', await Bun.file(join(ROOT, 'src/landing.css')).text())
 	files.set('apps/_assets/catalog.js', await Bun.file(join(ROOT, 'src/catalog.js')).text())
 	files.set('apps/_assets/catalog-back.js', await Bun.file(join(ROOT, 'src/catalog-back.js')).text())
-	files.set('apps/index.json', appsIndexJson(apps, publisher))
+	files.set('apps/index.json', catalog)
 	files.set('apps/404.html', notFound(publisher))
 	files.set('.well-known/apple-app-site-association', appleAppSiteAssociation(apps))
 	files.set('.well-known/assetlinks.json', assetLinks(apps))
@@ -116,7 +123,7 @@ export async function renderSite({ publisher, apps, tools }: Site): Promise<Map<
 
 export async function build(outDir = join(ROOT, 'dist')): Promise<Map<string, string>> {
 	const site = await loadSite()
-	const files = await renderSite(site)
+	const files = await renderSite(site, process.env.LIVEOPS_PUBLIC_KEY, process.env.LIVEOPS_MANIFEST)
 	await rm(outDir, { recursive: true, force: true })
 	for (const [path, body] of files) {
 		const target = join(outDir, path)
