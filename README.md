@@ -152,7 +152,8 @@ colour.
 - Pages link the home's own sheets as files, each served exactly as vendored:
   `/apps/_assets/brand/tokens/brand.css`, then
   `/apps/_assets/brand/fonts/fonts.css`, then this site's
-  `/apps/_assets/site.css`. The font loader names its `.woff2` files relatively,
+  `/apps/_assets/site.css`. Only the hub adds `directory.css`, and only app
+  landing pages add `landing.css`. The font loader names its `.woff2` files relatively,
   so the faces travel beside it under `/apps/_assets/brand/fonts/` and load
   from this origin with no build-time rewrite.
 - The header is the home's lockup: `sylphx-lockup-colour.svg`, with

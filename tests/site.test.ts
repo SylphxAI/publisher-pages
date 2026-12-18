@@ -127,6 +127,18 @@ describe('served pages', () => {
 describe('app look', () => {
 	const ng = site.apps.find((a) => a.slug === 'number-grove') as AppContent
 
+	test('only app landings load the hero and section styles', () => {
+		const landing = 'apps/_assets/landing.css'
+		expect(files.get(landing)).toContain('.hero-identity')
+		expect(files.get('apps/_assets/site.css')).not.toContain('.hero-identity')
+		for (const [path, body] of files) {
+			if (!path.endsWith('.html')) continue
+			expect(body.includes(`<link rel="stylesheet" href="/${landing}">`), path).toBe(
+				body.includes('class="hero-identity"'),
+			)
+		}
+	})
+
 	test('an app theme sets the shared custom properties for light and dark', () => {
 		const css = files.get('apps/_assets/number-grove/theme.css') ?? ''
 		expect(css).toContain(`--accent:${ng.theme?.light.accent}`)

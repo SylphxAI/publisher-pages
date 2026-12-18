@@ -141,6 +141,7 @@ export function page({
 	image,
 	jsonLd,
 }: PageInput): string {
+	const pageSheet = directory ? 'directory.css' : appLanding ? 'landing.css' : undefined
 	const copy = HUB[locale]
 	const canonical = `${publisher.site}${localized(locale, path)}`
 	const alternates = locales
@@ -183,7 +184,7 @@ export function page({
 		${image ? `<meta property="og:image" content="${publisher.site}${image}">\n\t\t` : ''}<meta name="color-scheme" content="light dark">
 		<link rel="stylesheet" href="${BRAND_SHEETS.tokens}">
 		<link rel="stylesheet" href="${BRAND_SHEETS.fonts}">
-		<link rel="stylesheet" href="${ASSET_PREFIX}/site.css">${directory ? `\n\t\t<link rel="stylesheet" href="${ASSET_PREFIX}/directory.css">` : ''}${themeSheet ? `\n\t\t<link rel="stylesheet" href="${themeSheet}">` : ''}${jsonLd ? `\n\t\t<script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>` : ''}${directory || appLanding ? `\n\t\t<script src="${ASSET_PREFIX}/${directory ? 'catalog' : 'catalog-back'}.js" defer></script>` : ''}
+		<link rel="stylesheet" href="${ASSET_PREFIX}/site.css">${pageSheet ? `\n\t\t<link rel="stylesheet" href="${ASSET_PREFIX}/${pageSheet}">` : ''}${themeSheet ? `\n\t\t<link rel="stylesheet" href="${themeSheet}">` : ''}${jsonLd ? `\n\t\t<script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>` : ''}${directory || appLanding ? `\n\t\t<script src="${ASSET_PREFIX}/${directory ? 'catalog' : 'catalog-back'}.js" defer></script>` : ''}
 	</head>
 	<body${directory ? ' class="directory-page"' : ''}>
 		<a class="skip" href="#main">${copy.skip}</a>

@@ -104,6 +104,7 @@ export async function renderSite({ publisher, apps, tools }: Site): Promise<Map<
 	}
 	files.set('apps/_assets/site.css', await Bun.file(join(ROOT, 'src/site.css')).text())
 	files.set('apps/_assets/directory.css', await Bun.file(join(ROOT, 'src/directory.css')).text())
+	files.set('apps/_assets/landing.css', await Bun.file(join(ROOT, 'src/landing.css')).text())
 	files.set('apps/_assets/catalog.js', await Bun.file(join(ROOT, 'src/catalog.js')).text())
 	files.set('apps/_assets/catalog-back.js', await Bun.file(join(ROOT, 'src/catalog-back.js')).text())
 	files.set('apps/index.json', appsIndexJson(apps, publisher))
