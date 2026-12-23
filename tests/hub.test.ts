@@ -68,6 +68,7 @@ describe('/apps/index.json', () => {
 		expect(block).not.toContain('expires')
 		expect(conf).toContain(String.raw`map "$status:$uri" $publisher_cache {
   default "no-transform";
+  ~^(?:200|304):/apps(?:/(?:de|es|fr|ja|ko|pt-br|zh-hans|zh-hant))?/index\.html$ "public, max-age=300, stale-while-revalidate=60, no-transform";
   ~^(?:200|304):/apps/index\.json$ "public, max-age=300, stale-while-revalidate=60, no-transform";
 }`)
 		expect(block).toContain('if ($request_method = OPTIONS) { return 204; }')
