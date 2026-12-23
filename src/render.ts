@@ -204,7 +204,7 @@ export function page({
 ${body}
 		</main>
 		<footer class="foot">
-			<nav><a href="${localized(locale, '/apps')}">${copy.title}</a> <a href="https://sylphx.com/open-source" hreflang="en">${copy.openSource}</a>${legalLinks} <a href="mailto:${publisher.contactEmail}">${publisher.contactEmail}</a></nav>
+			<nav><a href="${localized(locale, '/apps')}">${copy.title}</a> <a href="${localized(locale, '/apps')}#catalog-tools">${copy.openSource}</a> <a href="https://partners.sylphx.com/apply" hreflang="en">${copy.apply}</a>${legalLinks} <a href="mailto:${publisher.contactEmail}">${publisher.contactEmail}</a></nav>
 			<p>${footer}</p>
 		</footer>
 	</body>

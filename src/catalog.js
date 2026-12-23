@@ -78,3 +78,14 @@ empty.querySelector('button').addEventListener('click', () => {
 restore()
 window.addEventListener('popstate', restore)
 controls.inert = false
+
+// A text filter can hide the same-page destination of the footer link.
+for (const link of document.querySelectorAll('a[href$="#catalog-tools"]')) {
+	link.addEventListener('click', (event) => {
+		if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+		if (!document.getElementById('catalog-tools').hidden) return
+		search.value = ''
+		select('all')
+		save()
+	})
+}
