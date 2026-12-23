@@ -134,6 +134,21 @@ test('every card has a local product mark, one full-card link and a unique headi
 	}
 })
 
+test('shared footers target local tools and the English partner application', () => {
+	for (const locale of LOCALES) {
+		const prefix = locale === 'en' ? 'apps' : `apps/${localeSegment(locale)}`
+		expect(files.get(`${prefix}/index.html`)).toContain('id="catalog-tools"')
+		const pages = ['', ...(locale === 'en' || locale === 'zh-Hant' ? ['/vozzy', '/vozzy/support'] : [])]
+		for (const path of pages) {
+			const footer = files.get(`${prefix}${path}/index.html`)?.split('<footer')[1]
+			expect(footer).toContain(`href="/${prefix}#catalog-tools">${HUB[locale].openSource}</a>`)
+			expect(footer).toContain(
+				`href="https://partners.sylphx.com/apply" hreflang="en">${HUB[locale].apply}</a>`,
+			)
+		}
+	}
+})
+
 test('all locales show only verified access modes, distinguishing previews from released apps', () => {
 	for (const locale of LOCALES) {
 		const slug = localeSegment(locale)
