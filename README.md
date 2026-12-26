@@ -137,17 +137,20 @@ Invalid or partial inputs abort the build. Each notice is escaped text (up to
 not display: rebuild and redeploy without the notice to remove it. Do not reuse
 a cached Docker build layer when checking expiry; use `docker build --no-cache`.
 
-`Dockerfile` builds the pages and serves `dist/` with nginx on port 8080;
-`sylphx.toml` deploys it on Sylphx Hosting.
+`Dockerfile` builds the pages, packs `dist/` into an immutable `SXPK` bundle
+(`scripts/pack-dist.ts`), and serves it from a `FROM scratch` image running
+the pure-Silex zero-libc static server (`server/publisher-pages-sx`) on port
+8080; `sylphx.toml` deploys it on Sylphx Hosting.
 
-`nginx.conf` sends a strict Content Security Policy on every response:
+`server/rodata_x86_64.s` and `server/policy.sx` send a strict Content Security
+Policy on every response:
 `default-src 'none'; style-src 'self'`, with `script-src 'none'` except on
 the nine catalog routes (search and category filters) and app landing pages
 (return to the preceding catalog). Both use deferred local scripts. All listings and section links work without JavaScript. No
 inline script, `<style>`, `style=` attribute or event handler is permitted.
 
-`bun run test:browser` checks the running nginx site at `localhost:8080` (or
-`CATALOG_ORIGIN`). Use `bunx playwright-core install --no-shell chromium`,
+`bun run test:browser` checks the running `FROM scratch` container at
+`localhost:8080` (or `CATALOG_ORIGIN`). Use `bunx playwright-core install --no-shell chromium`,
 or set `CHROMIUM_PATH` to an installed Chromium binary.
 
 ## The publisher's look

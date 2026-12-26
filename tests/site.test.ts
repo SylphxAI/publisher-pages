@@ -35,8 +35,11 @@ describe('served pages', () => {
 	})
 
 	test('the origin prevents edge rewriting without page-level markers or scripts', () => {
-		const conf = readFileSync(join(import.meta.dir, '../nginx.conf'), 'utf8')
-		expect(conf).toContain('add_header Cache-Control $publisher_cache always;')
+		const rodata = readFileSync(join(import.meta.dir, '../server/rodata_x86_64.s'), 'utf8')
+		expect(rodata).toContain('Cache-Control: no-transform')
+		expect(rodata).toContain(
+			'Cache-Control: public, max-age=300, stale-while-revalidate=60, no-transform',
+		)
 		for (const [path, body] of files) {
 			if (!path.endsWith('.html')) continue
 			expect(body, path).not.toMatch(/<!--\/?email_off-->|data-cfemail|\/cdn-cgi\//i)
@@ -241,8 +244,11 @@ describe('content validation', () => {
 })
 
 describe('content security policy', () => {
-	const conf = readFileSync(join(import.meta.dir, '../nginx.conf'), 'utf8')
-	const policy = conf.match(/add_header Content-Security-Policy "([^"]+)" always;/)?.[1] ?? ''
+	const rodata = readFileSync(join(import.meta.dir, '../server/rodata_x86_64.s'), 'utf8')
+	const policy =
+		rodata.match(/s_csp_none:\s+\.ascii "Content-Security-Policy: ([^\\"]+)\\r\\n"/)?.[1] ?? ''
+	const selfPolicy =
+		rodata.match(/s_csp_self:\s+\.ascii "Content-Security-Policy: ([^\\"]+)\\r\\n"/)?.[1] ?? ''
 	const directive = (name: string) =>
 		policy
 			.split(';')
@@ -251,26 +257,24 @@ describe('content security policy', () => {
 			?.slice(1) ?? []
 	const pages = [...files].filter(([path]) => path.endsWith('.html'))
 
-	test('nginx sends a strict policy on every response', () => {
+	test('pure-Silex server sends a strict policy on every response', () => {
 		expect(policy).not.toBe('')
+		expect(selfPolicy).not.toBe('')
 		expect(policy).not.toMatch(/unsafe-(inline|eval|hashes)/)
-		expect(directive('script-src')).toEqual(['$publisher_script_src'])
-		expect(conf.split('map $request_uri $publisher_script_src {')[1]?.split('}')[0]?.trim()).toBe(
-			`default "'none'";\n  ~^/apps(?:/(?:de|es|fr|ja|ko|pt-br|zh-hans|zh-hant))?(?:\\?.*)?$ "'self'";\n  ~^/apps/(?:zh-hant/)?(?:number-grove|vozzy)(?:\\?.*)?$ "'self'";`,
-		)
+		expect(selfPolicy).not.toMatch(/unsafe-(inline|eval|hashes)/)
+		expect(directive('script-src')).toEqual(["'none'"])
+		expect(selfPolicy).toBe(policy.replace("script-src 'none'", "script-src 'self'"))
 		expect(directive('style-src')).toEqual(["'self'"])
 		for (const d of ['object-src', 'base-uri', 'frame-ancestors']) expect(directive(d)).toEqual(["'none'"])
-		// On nginx 1.27 any location-level add_header replaces inherited headers.
-		const headers = [...conf.matchAll(/^ {2}add_header (\S+) /gm)].map(([, name]) => name)
-		expect(headers).toEqual([
-			'X-Content-Type-Options',
-			'Referrer-Policy',
-			'Cache-Control',
-			'Access-Control-Allow-Origin',
-			'Access-Control-Allow-Methods',
-			'Content-Security-Policy',
-		])
-		expect(conf.match(/^\s*add_header /gm)).toHaveLength(headers.length)
+		expect(rodata).toContain('X-Content-Type-Options: nosniff')
+		expect(rodata).toContain('Referrer-Policy: strict-origin-when-cross-origin')
+		expect(rodata).toContain('Access-Control-Allow-Origin: *')
+		expect(rodata).toContain('Access-Control-Allow-Methods: GET, HEAD, OPTIONS')
+		const packSrc = readFileSync(join(import.meta.dir, '../scripts/pack-dist.ts'), 'utf8')
+		expect(packSrc).toContain(
+			'const CATALOG_LOCALE_RE = /^\\/apps(?:\\/(?:de|es|fr|ja|ko|pt-br|zh-hans|zh-hant))?$/',
+		)
+		expect(packSrc).toContain('const APP_LANDING_RE = /^\\/apps\\/(?:zh-hant\\/)?(?:number-grove|vozzy)$/')
 	})
 
 	test('pages carry no inline script, style or event handler', () => {

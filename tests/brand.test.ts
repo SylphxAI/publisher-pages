@@ -122,9 +122,11 @@ describe('the site on the brand home', () => {
 	test('the image is built with everything the build reads', () => {
 		const dockerfile = readFileSync(join(ROOT, 'Dockerfile'), 'utf8')
 		const copied = [...dockerfile.matchAll(/^COPY\s+(?!--from)(\S+)/gm)].map(([, path = '']) => path)
-		for (const needed of ['content', 'src', 'vendor/brand']) {
+		for (const needed of ['content', 'src', 'vendor/brand', 'server/publisher-pages-sx']) {
 			expect(copied, `${needed} is not in the image`).toContain(needed)
 		}
+		expect(dockerfile).toContain('FROM scratch')
+		expect(dockerfile).toContain('scripts/pack-dist.ts')
 		expect(dockerfile.indexOf('COPY vendor/brand vendor/brand')).toBeLessThan(
 			dockerfile.indexOf('RUN bun run build'),
 		)
@@ -153,8 +155,9 @@ describe('the site on the brand home', () => {
 })
 
 describe('the policy admits the home’s files', () => {
-	const conf = readFileSync(join(ROOT, 'nginx.conf'), 'utf8')
-	const policy = conf.match(/add_header Content-Security-Policy "([^"]+)" always;/)?.[1] ?? ''
+	const rodata = readFileSync(join(ROOT, 'server/rodata_x86_64.s'), 'utf8')
+	const policy =
+		rodata.match(/s_csp_none:\s+\.ascii "Content-Security-Policy: ([^\\"]+)\\r\\n"/)?.[1] ?? ''
 	const directive = (name: string) =>
 		policy
 			.split(';')

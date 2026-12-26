@@ -1,6 +1,6 @@
 /**
  * Page rendering: plain HTML strings, one optional catalog script, no inline
- * script or style (the CSP in nginx.conf allows neither). Every URL the
+ * script or style (the CSP in `server/rodata_x86_64.s` allows neither). Every URL the
  * pages use sits under a path the site is mounted at on sylphx.com
  * (`/apps` and the two app-link files), so the pages work
  * behind the path mount without any platform route of their own.
@@ -91,7 +91,7 @@ const CSS_VAR: Record<PaletteKey, string> = {
 /**
  * The app's palette as custom properties over the shared sheet's defaults.
  * It is served as its own file, not an inline `<style>`, so the CSP in
- * nginx.conf needs no `'unsafe-inline'`.
+ * `server/rodata_x86_64.s` needs no `'unsafe-inline'`.
  *
  * The app's own accent is also its accent *text*: unlike Sylphx, an app's
  * brand home names one accent rather than a fill and a text value.
