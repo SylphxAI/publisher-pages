@@ -42,12 +42,21 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run check
       - run: bun run build
-      - name: Verify pure-Silex static ELF binary
-        run: python3 server/verify.py --prebuilt server/publisher-pages-sx --check-sha256 355fbe0959e5f92c7281f489d9f251d547af4a50ccf9a7af60e3f9fda63cca0d
+      - name: Set up Stage-3 Silex compiler
+        id: silex
+        uses: SylphxAI/.github/.github/actions/setup-silex@main
+        with:
+          mode: stage3
+          app-id: ${{ vars.SYLPHX_BUILDER_APP_ID }}
+          private-key: ${{ secrets.SYLPHX_BUILDER_PRIVATE_KEY }}
+      - name: Verify liveops_policy.sx and pure-Silex static ELF binary from source
+        run: |
+          python3 src/silex/verify_liveops_policy.py --silexc "${{ steps.silex.outputs.silexc }}"
+          python3 server/verify.py --silexc "${{ steps.silex.outputs.silexc }}"
       - name: Catalog Chromium checks on FROM scratch image
         run: |
           bunx playwright-core install --no-shell chromium
-          docker build -t publisher-pages .
+          DOCKER_BUILDKIT=1 docker build --secret id=silexc_bin,src="${{ steps.silex.outputs.silexc }}" -t publisher-pages .
           docker image inspect publisher-pages --format 'IMAGE_SIZE_BYTES={{.Size}}'
           docker run --detach --rm --name publisher-browser --publish 127.0.0.1:8080:8080 publisher-pages
           trap 'docker stop publisher-browser' EXIT

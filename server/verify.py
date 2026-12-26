@@ -168,14 +168,14 @@ def verify_binary_properties(elf: Path):
 
 
 def build_server(server_dir: Path, silexc: str, out_dir: Path) -> Path:
+    out_dir.mkdir(parents=True, exist_ok=True)
     sx = server_dir / "policy.sx"
+    obj_p = out_dir / "policy.o"
     lib_a = out_dir / "libpolicy.a"
-    cert = out_dir / "policy.sxcert"
-    art = out_dir / "policy.bin"
     elf = out_dir / "publisher-pages-sx"
-    print("BUILD_SX:", run([silexc, "build", str(sx), "--target", "x86_64-linux", "--emit", "staticlib", "--prove", "--tv", "-o", str(lib_a)]).stdout.strip())
-    print("CERT_EMIT:", run([silexc, "cert", "emit", str(sx), "--target", "x86_64-linux", "-o", str(cert), "--artifact-out", str(art)]).stdout.strip())
-    print("CERT_VERIFY:", run([silexc, "cert", "verify", str(art), "--cert", str(cert), "--max-stack", "256"]).stdout.strip())
+    print("PROVE_SX:", run([silexc, "prove", str(sx)]).stdout.strip())
+    run([silexc, "--emit=obj", str(sx), "-o", str(obj_p)])
+    run(["ar", "rcs", str(lib_a), str(obj_p)])
     objs = []
     for name in ("runtime_x86_64", "http_x86_64", "rodata_x86_64"):
         obj = out_dir / f"{name}.o"
