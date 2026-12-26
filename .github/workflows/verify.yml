@@ -43,7 +43,7 @@ jobs:
       - run: bun run check
       - run: bun run build
       - name: Verify pure-Silex static ELF binary
-        run: python3 server/verify.py --prebuilt server/publisher-pages-sx --check-sha256 747c9382afc7e56336390364c906a309622ebdc61f2c9970f3ad92a9af15b7d4
+        run: python3 server/verify.py --prebuilt server/publisher-pages-sx --check-sha256 355fbe0959e5f92c7281f489d9f251d547af4a50ccf9a7af60e3f9fda63cca0d
       - name: Catalog Chromium checks on FROM scratch image
         run: |
           bunx playwright-core install --no-shell chromium
