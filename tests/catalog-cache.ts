@@ -37,4 +37,32 @@ for (const res of [
 ]) {
 	assert.doesNotMatch(res.headers.get('cache-control') ?? '', /stale-while-revalidate/)
 }
-console.log('Catalog ETag: GET 200, matched 304 (empty), unmatched 200; cache scope OK')
+const healthHead = await fetch(`${origin}/healthz`, { method: 'HEAD' })
+assert.equal(healthHead.status, 200)
+assert.equal(healthHead.headers.get('content-length'), '3')
+for (const wk of ['/.well-known/apple-app-site-association', '/.well-known/assetlinks.json']) {
+	const res = await fetch(origin + wk, { redirect: 'manual' })
+	assert.equal(res.status, 200)
+	assert.match(res.headers.get('content-type') ?? '', /^application\/json/)
+	assert.match(res.headers.get('cache-control') ?? '', /max-age=3600/)
+}
+for (const [src, dst] of [
+	['/apps/puzzled', 'https://tryit.fun/'],
+	['/apps/puzzled/privacy', 'https://tryit.fun/privacy'],
+	['/apps/puzzled/terms', 'https://tryit.fun/terms'],
+	['/apps/puzzled/support', 'https://tryit.fun/support'],
+	['/apps/zh-hant/puzzled', 'https://tryit.fun/zh-HK'],
+	['/apps/zh-hant/puzzled/privacy', 'https://tryit.fun/zh-HK/privacy'],
+	['/apps/zh-hant/puzzled/terms', 'https://tryit.fun/zh-HK/terms'],
+	['/apps/zh-hant/puzzled/support', 'https://tryit.fun/zh-HK/support'],
+]) {
+	for (const path of [src, `${src}/`]) {
+		const res = await fetch(origin + path, { redirect: 'manual' })
+		assert.equal(res.status, 301)
+		assert.equal(res.headers.get('location'), dst)
+	}
+}
+const slash = await fetch(`${origin}/apps/`, { redirect: 'manual' })
+assert.equal(slash.status, 301)
+assert.equal(slash.headers.get('location'), '/apps')
+console.log('Catalog ETag, well-known, Puzzled/slash 301s, healthz & cache scope OK')

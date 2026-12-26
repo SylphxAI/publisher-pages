@@ -60,25 +60,18 @@ describe('/apps/index.json', () => {
 		}
 	})
 
-	test('nginx serves public JSON with bounded stale revalidation and catalog-only read CORS', () => {
-		const conf = readFileSync(join(import.meta.dir, '../nginx.conf'), 'utf8')
-		const block = conf.split('location = /apps/index.json {')[1]?.split('\n  }')[0] ?? ''
-		expect(block).toContain('application/json')
-		expect(block).toContain('etag on;')
-		expect(block).not.toContain('expires')
-		expect(conf).toContain(String.raw`map "$status:$uri" $publisher_cache {
-  default "no-transform";
-  ~^(?:200|304):/apps(?:/(?:de|es|fr|ja|ko|pt-br|zh-hans|zh-hant))?/index\.html$ "public, max-age=300, stale-while-revalidate=60, no-transform";
-  ~^(?:200|304):/apps/index\.json$ "public, max-age=300, stale-while-revalidate=60, no-transform";
-}`)
-		expect(block).toContain('if ($request_method = OPTIONS) { return 204; }')
-		expect(conf).toContain('map $uri $catalog_cors_origin {\n  default "";\n  ~^/apps/index\\.json$ *;\n}')
-		expect(conf).toContain(
-			'map $catalog_cors_origin $catalog_cors_methods {\n  default "";\n  * "GET, HEAD, OPTIONS";\n}',
-		)
-		expect(conf).toContain('add_header Access-Control-Allow-Origin $catalog_cors_origin always;')
-		expect(conf).toContain('add_header Access-Control-Allow-Methods $catalog_cors_methods always;')
-		expect(conf).not.toContain('Access-Control-Allow-Credentials')
+	test('serves public JSON with bounded stale revalidation and catalog-only read CORS', () => {
+		const rodata = readFileSync(join(import.meta.dir, '../server/rodata_x86_64.s'), 'utf8')
+		const policySx = readFileSync(join(import.meta.dir, '../server/policy.sx'), 'utf8')
+		const packSrc = readFileSync(join(import.meta.dir, '../scripts/pack-dist.ts'), 'utf8')
+		expect(rodata).toContain('application/json; charset=utf-8')
+		expect(rodata).toContain('Cache-Control: public, max-age=300, stale-while-revalidate=60, no-transform')
+		expect(rodata).toContain('Access-Control-Allow-Origin: *')
+		expect(rodata).toContain('Access-Control-Allow-Methods: GET, HEAD, OPTIONS')
+		expect(rodata).not.toContain('Access-Control-Allow-Credentials')
+		expect(policySx).toContain('if status != 200 && status != 304 { return 0; }')
+		expect(packSrc).toContain("const isIndexJson = route === '/apps/index.json'")
+		expect(packSrc).toContain('if (isIndexJson) flags |= FLAG_CORS_JSON | FLAG_IS_INDEX_JSON')
 	})
 })
 
@@ -351,19 +344,23 @@ describe('Puzzled is now Tryit', () => {
 		expect(hub).not.toContain('puzzled.gg')
 	})
 
-	test("nginx sends Puzzled's former pages to the same page on tryit.fun", () => {
-		const conf = readFileSync(join(import.meta.dir, '../nginx.conf'), 'utf8')
-		/** The target of the `return 301` in the block for this exact location pattern. */
-		const redirect = (pattern: string) => {
-			const block = conf.split(`location ~ ^${pattern} {`)[1]
-			return block?.slice(0, block.indexOf('}')).match(/return 301 ([^;]+);/)?.[1]
+	test("pure-Silex server sends Puzzled's former pages to the same page on tryit.fun", () => {
+		const rodata = readFileSync(join(import.meta.dir, '../server/rodata_x86_64.s'), 'utf8')
+		const httpSrc = readFileSync(join(import.meta.dir, '../server/http_x86_64.s'), 'utf8')
+		for (const [src, dst] of [
+			['/apps/puzzled', 'https://tryit.fun/'],
+			['/apps/puzzled/privacy', 'https://tryit.fun/privacy'],
+			['/apps/puzzled/terms', 'https://tryit.fun/terms'],
+			['/apps/puzzled/support', 'https://tryit.fun/support'],
+			['/apps/zh-hant/puzzled', 'https://tryit.fun/zh-HK'],
+			['/apps/zh-hant/puzzled/privacy', 'https://tryit.fun/zh-HK/privacy'],
+			['/apps/zh-hant/puzzled/terms', 'https://tryit.fun/zh-HK/terms'],
+			['/apps/zh-hant/puzzled/support', 'https://tryit.fun/zh-HK/support'],
+		] as const) {
+			expect(rodata).toContain(`"${src}"\n    .byte ${dst.length}; .ascii "${dst}"`)
 		}
-		expect(redirect('/apps/puzzled/?$')).toBe('https://tryit.fun/')
-		expect(redirect('/apps/puzzled/(privacy|terms|support)/?$')).toBe('https://tryit.fun/$1')
-		expect(redirect('/apps/zh-hant/puzzled/?$')).toBe('https://tryit.fun/zh-HK')
-		expect(redirect('/apps/zh-hant/puzzled/(privacy|terms|support)/?$')).toBe('https://tryit.fun/zh-HK/$1')
-		// The redirects come before the trailing-slash rule, which would otherwise answer first.
-		expect(conf.indexOf('location ~ ^/apps/puzzled')).toBeLessThan(conf.indexOf('location ~ ^(/.+)/$'))
+		// Puzzled redirects run before trailing-slash canonicalization.
+		expect(httpSrc.indexOf('call match_puzzled')).toBeLessThan(httpSrc.indexOf('.Lr_chk_slash:'))
 	})
 })
 
