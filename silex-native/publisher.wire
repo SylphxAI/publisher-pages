@@ -1,0 +1,10 @@
+// Zero-copy wire schema for publisher-pages edge routing & liveops policy events.
+schema PublisherRouteEvent {
+    magic: u16
+    flags: u16
+    locale_id: u16
+    status_code: u16
+    cache_max_age: u32
+    ttl_remaining: u64
+    decision: enum(4)
+}

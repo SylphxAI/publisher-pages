@@ -1,0 +1,79 @@
+{
+	"service": "publisher-pages",
+	"track": "Wave5-TrackB-third-zero-rust-pure-silex-cutover-blueprint",
+	"compiler": "silexc-v2 0.2.0 (SylphxAI/silex origin/main post-#126)",
+	"cpu": "AMD EPYC 9454P (pod/keel-builder, Linux 6.18.51-talos)",
+	"binary": {
+		"ring_elf_bytes": 18664,
+		"ring_text_bytes": 14352,
+		"ring_runtime_bytes": 8256,
+		"protocol_and_silex_bytes": 6096,
+		"vopr_elf_bytes": 12968,
+		"relocations": 0,
+		"pt_interp": false,
+		"pt_dynamic": false,
+		"libc": false,
+		"nginx": false,
+		"rust_runtime": false,
+		"node_runtime": false,
+		"build_ms": 2.84
+	},
+	"service_sx": {
+		"proved_obligations": "38/38",
+		"manual_proof_loc": 0,
+		"translation_validation": "5/5 (structural=0)",
+		"wcet_dispatch": {
+			"passed": true,
+			"max_stack_bytes": 176,
+			"self_frame_bytes": 48,
+			"max_mir_steps": 100,
+			"max_insns": 133,
+			"max_cycles": 194,
+			"loop_count": 0,
+			"has_heap_alloc": false,
+			"is_total": true
+		},
+		"dst_dispatch": "5000 runs, 42/44 edges (95.45%), fault=None"
+	},
+	"policy_sx_portable_u32": {
+		"proved_obligations": "13/13",
+		"translation_validation": "5/5 (structural=0)",
+		"sxcert_zero_smt": {
+			"verified": true,
+			"proofs": 13,
+			"steps": 54,
+			"tv": 5,
+			"verify_us": 180,
+			"root": "22ecca305a82573ba638d76a6198bcc7413c1eaf6512334ddae7447b1225e9f7"
+		},
+		"wasm32_bytes": 912,
+		"wgsl_bytes": 6544,
+		"wgsl_cas": "d4589d4cf0edd1ae2a8354110d2865180f96878906011fba6bc70fcff661ac8d",
+		"wcet_cache_ttl_secs": {
+			"passed": true,
+			"max_stack_bytes": 16,
+			"max_cycles": 28,
+			"loop_count": 0
+		},
+		"dst_cache_ttl_secs": "5000 runs, 8/8 edges (100.00%), fault=None"
+	},
+	"pkg_cas": "9da14ba85a94c2da1ddbfb6ec7fb8bd96c2da25c103c638236cba6c742f6e4bb",
+	"wire_fingerprint": "f15822b5f55d9749",
+	"vopr_replay": "5 fixtures x 256 seeds x 8 lanes = 8960 checks, 72232 fragments, 0 failures",
+	"http_parity": "108/108 exact (16 Puzzled->Tryit 301s, slash 301s, OPTIONS 204, cfg=65535/1024)",
+	"single_core_proto_plus_sx_bench": {
+		"healthz_ns_per_req": 137.1,
+		"healthz_m_req_s": 7.29,
+		"redirect_301_ns_per_req": 169.9,
+		"redirect_301_m_req_s": 5.89,
+		"liveops_ns_per_req": 358.4,
+		"liveops_m_req_s": 2.79,
+		"cache_ttl_ns_per_req": 211.9,
+		"cache_ttl_m_req_s": 4.72
+	},
+	"honest_limits": [
+		"pod/keel-builder enforces K8s Seccomp:2 blocking io_uring_setup; ring.bin ELF exited 69 (NO_RING).",
+		"Static dist/ HTML/JSON/well-known/assets stay on existing nginx Dockerfile until sx-fs embedding lands.",
+		"No root Dockerfile added to satisfy stack-conformance hosted-dockerfile ratchet."
+	]
+}

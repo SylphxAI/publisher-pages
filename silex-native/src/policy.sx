@@ -1,0 +1,55 @@
+// Portable pure-u32 LiveOps & cache-policy kernel for publisher-pages.
+// Compiles & proves across x86_64, wasm32, and WebGPU Core WGSL.
+
+#[total]
+fn liveops_manifest_size_ok(manifest_len: u32, max_len: u32) -> u32 ensures { result <= 1 }
+{
+    if manifest_len > 0 && manifest_len <= max_len {
+        1
+    } else {
+        0
+    }
+}
+
+#[total]
+fn liveops_sig_len_ok(sig_len: u32) -> u32 ensures { result <= 1 }
+{
+    if sig_len == 64 {
+        1
+    } else {
+        0
+    }
+}
+
+#[total]
+fn liveops_not_expired(expires_at: u32, now_sec: u32) -> u32 ensures { result <= 1 }
+{
+    if expires_at > now_sec {
+        1
+    } else {
+        0
+    }
+}
+
+#[total]
+fn liveops_ttl_remaining(expires_at: u32, now_sec: u32) -> u32 ensures { result <= expires_at }
+{
+    if expires_at > now_sec {
+        expires_at - now_sec
+    } else {
+        0
+    }
+}
+
+#[total]
+#[entry]
+fn cache_ttl_secs(kind: u32) -> u32 ensures { result <= 3600 }
+{
+    if kind == 0 || kind == 1 {
+        3600
+    } else if kind == 2 {
+        0
+    } else {
+        300
+    }
+}
