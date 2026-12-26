@@ -122,9 +122,11 @@ describe('the site on the brand home', () => {
 	test('the image is built with everything the build reads', () => {
 		const dockerfile = readFileSync(join(ROOT, 'Dockerfile'), 'utf8')
 		const copied = [...dockerfile.matchAll(/^COPY\s+(?!--from)(\S+)/gm)].map(([, path = '']) => path)
-		for (const needed of ['content', 'src', 'vendor/brand', 'server/publisher-pages-sx']) {
+		for (const needed of ['content', 'src', 'vendor/brand']) {
 			expect(copied, `${needed} is not in the image`).toContain(needed)
 		}
+		expect(dockerfile).toContain('AS sx-build')
+		expect(dockerfile).toContain('COPY --from=sx-build /sx/out/publisher-pages-sx /publisher-pages')
 		expect(dockerfile).toContain('FROM scratch')
 		expect(dockerfile).toContain('scripts/pack-dist.ts')
 		expect(dockerfile.indexOf('COPY vendor/brand vendor/brand')).toBeLessThan(
