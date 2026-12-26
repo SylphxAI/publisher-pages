@@ -1,8 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
-export const LIVEOPS_POLICY_WASM_SHA256 =
-	'3e781044199f81e2ac4f0124f15f60cc0628f5100d603f012319ace2b1b744c9'
+export const LIVEOPS_POLICY_WASM_SHA256 = '3e781044199f81e2ac4f0124f15f60cc0628f5100d603f012319ace2b1b744c9'
 
 export interface LiveOpsPolicyExports {
 	liveops_manifest_size_ok(manifestLen: bigint, maxLen: bigint): bigint
