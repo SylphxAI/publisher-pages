@@ -1,0 +1,65 @@
+#[total]
+#[export_c]
+#[stack_budget(64)]
+fn liveops_manifest_size_ok(manifest_len: u64, max_len: u64) -> u64
+    ensures { result <= 1 }
+{
+    if manifest_len > 0 {
+        if manifest_len <= max_len { 1 } else { 0 }
+    } else {
+        0
+    }
+}
+
+#[total]
+#[export_c]
+#[stack_budget(64)]
+fn liveops_sig_len_ok(sig_len: u64) -> u64
+    ensures { result <= 1 }
+{
+    if sig_len == 64 { 1 } else { 0 }
+}
+
+#[total]
+#[export_c]
+#[stack_budget(64)]
+fn liveops_not_expired(expires_at: u64, now_sec: u64) -> u64
+    ensures { result <= 1 }
+{
+    if expires_at > now_sec { 1 } else { 0 }
+}
+
+#[total]
+#[export_c]
+#[stack_budget(64)]
+fn liveops_notice_len_ok(notice_len: u64, max_len: u64) -> u64
+    ensures { result <= 1 }
+{
+    if notice_len > 0 {
+        if notice_len <= max_len { 1 } else { 0 }
+    } else {
+        0
+    }
+}
+
+#[total]
+#[export_c]
+#[stack_budget(64)]
+fn liveops_notice_count_ok(count: u64, max_locales: u64) -> u64
+    ensures { result <= 1 }
+{
+    if count > 0 {
+        if count <= max_locales { 1 } else { 0 }
+    } else {
+        0
+    }
+}
+
+#[total]
+#[export_c]
+#[stack_budget(64)]
+fn liveops_ttl_remaining(expires_at: u64, now_sec: u64) -> u64
+    ensures { result <= expires_at }
+{
+    if expires_at > now_sec { expires_at - now_sec } else { 0 }
+}
