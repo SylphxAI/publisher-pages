@@ -27,6 +27,14 @@ export function loadLiveOpsPolicyWasm(): LiveOpsPolicyExports {
 	}
 	const mod = new WebAssembly.Module(wasmBytes)
 	const inst = new WebAssembly.Instance(mod, {})
-	cached = inst.exports as unknown as LiveOpsPolicyExports
+	const raw = inst.exports as unknown as LiveOpsPolicyExports
+	cached = {
+		liveops_manifest_size_ok: (len, max) => BigInt.asUintN(64, raw.liveops_manifest_size_ok(len, max)),
+		liveops_sig_len_ok: (len) => BigInt.asUintN(64, raw.liveops_sig_len_ok(len)),
+		liveops_not_expired: (exp, now) => BigInt.asUintN(64, raw.liveops_not_expired(exp, now)),
+		liveops_notice_len_ok: (len, max) => BigInt.asUintN(64, raw.liveops_notice_len_ok(len, max)),
+		liveops_notice_count_ok: (n, max) => BigInt.asUintN(64, raw.liveops_notice_count_ok(n, max)),
+		liveops_ttl_remaining: (exp, now) => BigInt.asUintN(64, raw.liveops_ttl_remaining(exp, now)),
+	}
 	return cached
 }
