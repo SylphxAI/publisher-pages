@@ -1,0 +1,11 @@
+root = publisher_pages_edge_sx
+
+[pkg.publisher_pages_edge_sx]
+version = 1.0.0
+caps = io,net,clock
+grant = io,net,clock
+dir = .
+
+[deps]
+std = { repo = "SylphxAI/silex", subdir = "stdlib" }
+craton = { repo = "SylphxAI/craton", subdir = "sx" }

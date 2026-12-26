@@ -1,0 +1,174 @@
+// pp_http.sx — Strict HTTP/1.1 router, Puzzled->Tryit 301s, ETag 304, SWR & CORS.
+
+fn pp_inc_m(ar: u64, off: u64) { let _ = sx_mem_store_u64(ar + off, sx_mem_load_u64(ar + off) + 1); }
+
+fn pp_send_resp(ar: u64, fd: u64, code: u64, reason: &[u8], ct: &[u8], bp: u64, bl: u64, head: u64, close_c: u64, mode: u64) -> u64 {
+    let hw = ar + PST_SCRATCH + 4096; pw_init(hw, ar + PP_HDR_OFF, PP_HDR_CAP);
+    pw_s(hw, "HTTP/1.1 ".as_bytes()); pw_u64(hw, code); pw_b(hw, 32); pw_s(hw, reason);
+    pw_s(hw, "\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: strict-origin-when-cross-origin\r\n".as_bytes());
+    if mode == 1 {
+        pw_s(hw, "Cache-Control: public, max-age=300, stale-while-revalidate=60, no-transform\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, HEAD, OPTIONS\r\nETag: \"pp-empty-v1\"\r\n".as_bytes());
+    } else if mode == 2 {
+        pw_s(hw, "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, HEAD, OPTIONS\r\n".as_bytes());
+    } else if mode == 3 {
+        pw_s(hw, "Allow: GET, HEAD, OPTIONS\r\n".as_bytes());
+    } else if mode == 4 {
+        pw_s(hw, "Retry-After: 60\r\n".as_bytes());
+    } else if mode == 5 {
+        pw_s(hw, "Location: ".as_bytes());
+        let mut i: u64 = 0; while i < bl { pw_b(hw, pp_ld_u8(bp + i)); i = i + 1; }
+        pw_s(hw, "\r\nCache-Control: max-age=300, no-transform\r\n".as_bytes());
+    } else {
+        pw_s(hw, "Cache-Control: no-transform\r\n".as_bytes());
+    }
+    if code != 304 && code != 204 {
+        pw_s(hw, "Content-Type: ".as_bytes()); pw_s(hw, ct);
+        pw_s(hw, "\r\nContent-Length: ".as_bytes()); pw_u64(hw, if mode == 5 { 0 } else { bl }); pw_s(hw, "\r\n".as_bytes());
+    }
+    if close_c == 1 { pw_s(hw, "Connection: close\r\n\r\n".as_bytes()); }
+    else { pw_s(hw, "Connection: keep-alive\r\n\r\n".as_bytes()); }
+    if pp_write_all(fd, pw_ptr(hw), pw_len(hw)) == 0 { return 2; }
+    if head == 0 && mode != 5 && code != 304 && code != 204 && bl > 0 && pp_write_all(fd, bp, bl) == 0 { return 2; }
+    if close_c == 1 { 2 } else { 1 }
+}
+
+fn pp_send_s(ar: u64, fd: u64, code: u64, reason: &[u8], ct: &[u8], body: &[u8], head: u64, close_c: u64, mode: u64) -> u64 {
+    let bp = ar + PP_BODY_OFF; let bl = pp_copy_s(bp, body);
+    pp_send_resp(ar, fd, code, reason, ct, bp, bl, head, close_c, mode)
+}
+
+fn pp_send_301(ar: u64, fd: u64, loc: &[u8], head: u64, close_c: u64) -> u64 {
+    pp_inc_m(ar, PST_M_301);
+    let bp = ar + PP_BODY_OFF; let bl = pp_copy_s(bp, loc);
+    pp_send_resp(ar, fd, 301, "Moved Permanently".as_bytes(), "text/plain".as_bytes(), bp, bl, head, close_c, 5)
+}
+
+fn pp_path_bad(pp: u64, pl: u64) -> u64 {
+    if pl == 0 || pp_ld_u8(pp) != 47 { return 1; }
+    let mut i: u64 = 0;
+    while i < pl {
+        let b = pp_ld_u8(pp + i);
+        if b < 32 || b == 127 || b == 92 { return 1; }
+        if b == 46 && i + 1 < pl && pp_ld_u8(pp + i + 1) == 46 { return 1; }
+        i = i + 1;
+    }
+    if pp_contains_ci_s(pp, pl, "%2e%2e".as_bytes()) == 1 { return 1; }
+    if pp_contains_ci_s(pp, pl, "%5c".as_bytes()) == 1 { return 1; }
+    if pp_contains_ci_s(pp, pl, "%00".as_bytes()) == 1 { return 1; }
+    0
+}
+
+fn pp_inm_match(vp: u64, vl: u64, tag: &[u8]) -> u64 {
+    let mut pos: u64 = 0;
+    while pos < vl {
+        let cm = pp_find_b(vp + pos, vl - pos, 44); let fl = if cm == PP_NEG1 { vl - pos } else { cm };
+        let mut s = pos; let mut e = pos + fl;
+        while s < e && pp_is_ws(pp_ld_u8(vp + s)) == 1 { s = s + 1; }
+        while e > s && pp_is_ws(pp_ld_u8(vp + e - 1)) == 1 { e = e - 1; }
+        if e - s == 1 && pp_ld_u8(vp + s) == 42 { return 1; }
+        if e - s >= 2 && pp_ld_u8(vp + s) == 87 && pp_ld_u8(vp + s + 1) == 47 { s = s + 2; }
+        if pp_eq_s(vp + s, e - s, tag) == 1 { return 1; }
+        if cm == PP_NEG1 { return 0; }
+        pos = pos + fl + 1;
+    } 0
+}
+
+fn pp_try_puzzled(ar: u64, fd: u64, pp: u64, pl: u64, head: u64, close_c: u64) -> u64 {
+    let nl = if pl > 1 && pp_ld_u8(pp + pl - 1) == 47 { pl - 1 } else { pl };
+    if pp_eq_s(pp, nl, "/apps/puzzled".as_bytes()) == 1 { return pp_send_301(ar, fd, "https://tryit.fun/".as_bytes(), head, close_c); }
+    if pp_eq_s(pp, nl, "/apps/puzzled/privacy".as_bytes()) == 1 { return pp_send_301(ar, fd, "https://tryit.fun/privacy".as_bytes(), head, close_c); }
+    if pp_eq_s(pp, nl, "/apps/puzzled/terms".as_bytes()) == 1 { return pp_send_301(ar, fd, "https://tryit.fun/terms".as_bytes(), head, close_c); }
+    if pp_eq_s(pp, nl, "/apps/puzzled/support".as_bytes()) == 1 { return pp_send_301(ar, fd, "https://tryit.fun/support".as_bytes(), head, close_c); }
+    if pp_eq_s(pp, nl, "/apps/zh-hant/puzzled".as_bytes()) == 1 { return pp_send_301(ar, fd, "https://tryit.fun/zh-HK".as_bytes(), head, close_c); }
+    if pp_eq_s(pp, nl, "/apps/zh-hant/puzzled/privacy".as_bytes()) == 1 { return pp_send_301(ar, fd, "https://tryit.fun/zh-HK/privacy".as_bytes(), head, close_c); }
+    if pp_eq_s(pp, nl, "/apps/zh-hant/puzzled/terms".as_bytes()) == 1 { return pp_send_301(ar, fd, "https://tryit.fun/zh-HK/terms".as_bytes(), head, close_c); }
+    if pp_eq_s(pp, nl, "/apps/zh-hant/puzzled/support".as_bytes()) == 1 { return pp_send_301(ar, fd, "https://tryit.fun/zh-HK/support".as_bytes(), head, close_c); }
+    0
+}
+
+fn pp_send_metrics(ar: u64, fd: u64, head: u64, close_c: u64) -> u64 {
+    let bw = ar + PST_SCRATCH + 4128; pw_init(bw, ar + PP_BODY_OFF, PP_BODY_CAP);
+    pw_s(bw, "pp_redirects_301_total ".as_bytes()); pw_u64(bw, sx_mem_load_u64(ar + PST_M_301)); pw_b(bw, 10);
+    pw_s(bw, "pp_not_modified_304_total ".as_bytes()); pw_u64(bw, sx_mem_load_u64(ar + PST_M_304)); pw_b(bw, 10);
+    pw_s(bw, "pp_rate_limited_total ".as_bytes()); pw_u64(bw, sx_mem_load_u64(ar + PST_M_RL)); pw_b(bw, 10);
+    pw_s(bw, "pp_bad_request_total ".as_bytes()); pw_u64(bw, sx_mem_load_u64(ar + PST_M_BAD)); pw_b(bw, 10);
+    pp_send_resp(ar, fd, 200, "OK".as_bytes(), "text/plain; version=0.0.4".as_bytes(), pw_ptr(bw), pw_len(bw), head, close_c, 0)
+}
+
+fn pp_handle_http(ar: u64, fd: u64, rx: u64, rlen: u64, is_int: u64) -> u64 {
+    let mut he = PP_NEG1; let mut i: u64 = 0;
+    while he == PP_NEG1 && i + 3 < rlen {
+        if pp_ld_u8(rx + i) == 13 && pp_ld_u8(rx + i + 1) == 10 && pp_ld_u8(rx + i + 2) == 13 && pp_ld_u8(rx + i + 3) == 10 { he = i; }
+        i = i + 1;
+    }
+    if he == PP_NEG1 {
+        if rlen >= 16384 { pp_inc_m(ar, PST_M_BAD); return pp_send_s(ar, fd, 413, "Payload Too Large".as_bytes(), "text/plain".as_bytes(), "header too large\n".as_bytes(), 0, 1, 0); }
+        return 0;
+    }
+    let rl = pp_find_b(rx, he, 10); let rll = if rl == PP_NEG1 { he } else { rl };
+    let rle = if rll > 0 && pp_ld_u8(rx + rll - 1) == 13 { rll - 1 } else { rll };
+    let sp1 = pp_find_b(rx, rle, 32); if sp1 == PP_NEG1 { pp_inc_m(ar, PST_M_BAD); return pp_send_s(ar, fd, 400, "Bad Request".as_bytes(), "text/plain".as_bytes(), "bad request\n".as_bytes(), 0, 1, 0); }
+    let sp2 = pp_find_b(rx + sp1 + 1, rle - sp1 - 1, 32); if sp2 == PP_NEG1 { pp_inc_m(ar, PST_M_BAD); return pp_send_s(ar, fd, 400, "Bad Request".as_bytes(), "text/plain".as_bytes(), "bad request\n".as_bytes(), 0, 1, 0); }
+    let mp = rx; let ml = sp1; let tp = rx + sp1 + 1; let tl = sp2;
+    let vp = tp + tl + 1; let vl = rle - (sp1 + 1 + tl + 1);
+    let is_h11 = pp_eq_s(vp, vl, "HTTP/1.1".as_bytes());
+    if is_h11 == 0 && pp_eq_s(vp, vl, "HTTP/1.0".as_bytes()) == 0 { pp_inc_m(ar, PST_M_BAD); return pp_send_s(ar, fd, 400, "Bad Request".as_bytes(), "text/plain".as_bytes(), "bad version\n".as_bytes(), 0, 1, 0); }
+    let hp = if rl == PP_NEG1 { rx + he } else { rx + rl + 1 };
+    let hl = if rl == PP_NEG1 { 0 } else { he - rl - 1 };
+    let vp_o = ar + PST_SCRATCH + 4200; let vl_o = ar + PST_SCRATCH + 4208; let nb = ar + PST_SCRATCH + 4216;
+    if pp_hdr_get_cnt(hp, hl, "transfer-encoding".as_bytes(), vp_o, vl_o) > 0 { pp_inc_m(ar, PST_M_BAD); return pp_send_s(ar, fd, 400, "Bad Request".as_bytes(), "text/plain".as_bytes(), "te rejected\n".as_bytes(), 0, 1, 0); }
+    let cl_cnt = pp_hdr_get_cnt(hp, hl, "content-length".as_bytes(), vp_o, vl_o);
+    if cl_cnt > 1 { pp_inc_m(ar, PST_M_BAD); return pp_send_s(ar, fd, 400, "Bad Request".as_bytes(), "text/plain".as_bytes(), "dup content-length\n".as_bytes(), 0, 1, 0); }
+    let mut cl: u64 = 0;
+    if cl_cnt == 1 {
+        if pp_parse_u64(sx_mem_load_u64(vp_o), sx_mem_load_u64(vl_o), nb) == 0 { pp_inc_m(ar, PST_M_BAD); return pp_send_s(ar, fd, 400, "Bad Request".as_bytes(), "text/plain".as_bytes(), "bad content-length\n".as_bytes(), 0, 1, 0); }
+        cl = sx_mem_load_u64(nb);
+        if cl > 16384 { pp_inc_m(ar, PST_M_BAD); return pp_send_s(ar, fd, 413, "Payload Too Large".as_bytes(), "text/plain".as_bytes(), "body too large\n".as_bytes(), 0, 1, 0); }
+    }
+    if rlen < he + 4 + cl { return 0; }
+    let mut close_c: u64 = if is_h11 == 1 { 0 } else { 1 };
+    if pp_hdr_get_cnt(hp, hl, "connection".as_bytes(), vp_o, vl_o) > 0 {
+        if pp_eq_ci_s(sx_mem_load_u64(vp_o), sx_mem_load_u64(vl_o), "close".as_bytes()) == 1 { close_c = 1; }
+        else if pp_eq_ci_s(sx_mem_load_u64(vp_o), sx_mem_load_u64(vl_o), "keep-alive".as_bytes()) == 1 { close_c = 0; }
+    }
+    let q = pp_find_b(tp, tl, 63); let pp = tp; let pl = if q == PP_NEG1 { tl } else { q };
+    if pp_path_bad(pp, pl) == 1 { pp_inc_m(ar, PST_M_BAD); return pp_send_s(ar, fd, 400, "Bad Request".as_bytes(), "text/plain".as_bytes(), "bad path\n".as_bytes(), 0, 1, 0); }
+    if pp_eq_s(mp, ml, "OPTIONS".as_bytes()) == 1 {
+        return pp_send_s(ar, fd, 204, "No Content".as_bytes(), "text/plain".as_bytes(), "".as_bytes(), 1, close_c, 2);
+    }
+    let head = pp_eq_s(mp, ml, "HEAD".as_bytes());
+    if head == 0 && pp_eq_s(mp, ml, "GET".as_bytes()) == 0 {
+        return pp_send_s(ar, fd, 405, "Method Not Allowed".as_bytes(), "text/plain".as_bytes(), "method not allowed\n".as_bytes(), 0, close_c, 3);
+    }
+    if pp_eq_s(pp, pl, "/healthz".as_bytes()) == 1 {
+        return pp_send_s(ar, fd, 200, "OK".as_bytes(), "text/plain".as_bytes(), "ok\n".as_bytes(), head, close_c, 0);
+    }
+    if pp_eq_s(pp, pl, "/readyz".as_bytes()) == 1 {
+        if sx_mem_load_u64(ar + PST_READY) == 1 { return pp_send_s(ar, fd, 200, "OK".as_bytes(), "text/plain".as_bytes(), "ok\n".as_bytes(), head, close_c, 0); }
+        return pp_send_s(ar, fd, 503, "Service Unavailable".as_bytes(), "text/plain".as_bytes(), "draining\n".as_bytes(), head, close_c, 0);
+    }
+    if pp_eq_s(pp, pl, "/metrics".as_bytes()) == 1 {
+        if is_int == 1 { return pp_send_metrics(ar, fd, head, close_c); }
+        return pp_send_s(ar, fd, 404, "Not Found".as_bytes(), "text/plain".as_bytes(), "not found\n".as_bytes(), head, close_c, 0);
+    }
+    let red = pp_try_puzzled(ar, fd, pp, pl, head, close_c);
+    if red != 0 { return red; }
+    if pp_eq_s(pp, pl, "/apps/index.json".as_bytes()) == 1 {
+        if pp_rl_allow(ar, sx_mem_load_u64(ar + PST_PEER_IP), 60) == 0 {
+            pp_inc_m(ar, PST_M_RL);
+            return pp_send_s(ar, fd, 429, "Too Many Requests".as_bytes(), "text/plain".as_bytes(), "rate limited\n".as_bytes(), head, close_c, 4);
+        }
+        if pp_hdr_get_cnt(hp, hl, "if-none-match".as_bytes(), vp_o, vl_o) > 0 && pp_inm_match(sx_mem_load_u64(vp_o), sx_mem_load_u64(vl_o), "\"pp-empty-v1\"".as_bytes()) == 1 {
+            pp_inc_m(ar, PST_M_304);
+            return pp_send_s(ar, fd, 304, "Not Modified".as_bytes(), "application/json".as_bytes(), "".as_bytes(), 1, close_c, 1);
+        }
+        return pp_send_s(ar, fd, 200, "OK".as_bytes(), "application/json; charset=utf-8".as_bytes(), "[]\n".as_bytes(), head, close_c, 1);
+    }
+    if pp_eq_s(pp, pl, "/apps".as_bytes()) == 1 || pp_starts_s(pp, pl, "/apps/".as_bytes()) == 1
+        || pp_eq_s(pp, pl, "/.well-known/apple-app-site-association".as_bytes()) == 1
+        || pp_eq_s(pp, pl, "/.well-known/assetlinks.json".as_bytes()) == 1
+    {
+        return pp_send_s(ar, fd, 503, "Service Unavailable".as_bytes(), "text/plain".as_bytes(), "bundle unmounted\n".as_bytes(), head, close_c, 0);
+    }
+    pp_send_s(ar, fd, 404, "Not Found".as_bytes(), "text/plain".as_bytes(), "not found\n".as_bytes(), head, close_c, 0)
+}
