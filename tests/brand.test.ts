@@ -156,8 +156,7 @@ describe('the site on the brand home', () => {
 
 describe('the policy admits the home’s files', () => {
 	const rodata = readFileSync(join(ROOT, 'server/rodata_x86_64.s'), 'utf8')
-	const policy =
-		rodata.match(/s_csp_none:\s+\.ascii "Content-Security-Policy: ([^\\"]+)\\r\\n"/)?.[1] ?? ''
+	const policy = rodata.match(/s_csp_none:\s+\.ascii "Content-Security-Policy: ([^\\"]+)\\r\\n"/)?.[1] ?? ''
 	const directive = (name: string) =>
 		policy
 			.split(';')

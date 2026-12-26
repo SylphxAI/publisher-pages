@@ -37,9 +37,7 @@ describe('served pages', () => {
 	test('the origin prevents edge rewriting without page-level markers or scripts', () => {
 		const rodata = readFileSync(join(import.meta.dir, '../server/rodata_x86_64.s'), 'utf8')
 		expect(rodata).toContain('Cache-Control: no-transform')
-		expect(rodata).toContain(
-			'Cache-Control: public, max-age=300, stale-while-revalidate=60, no-transform',
-		)
+		expect(rodata).toContain('Cache-Control: public, max-age=300, stale-while-revalidate=60, no-transform')
 		for (const [path, body] of files) {
 			if (!path.endsWith('.html')) continue
 			expect(body, path).not.toMatch(/<!--\/?email_off-->|data-cfemail|\/cdn-cgi\//i)
@@ -245,8 +243,7 @@ describe('content validation', () => {
 
 describe('content security policy', () => {
 	const rodata = readFileSync(join(import.meta.dir, '../server/rodata_x86_64.s'), 'utf8')
-	const policy =
-		rodata.match(/s_csp_none:\s+\.ascii "Content-Security-Policy: ([^\\"]+)\\r\\n"/)?.[1] ?? ''
+	const policy = rodata.match(/s_csp_none:\s+\.ascii "Content-Security-Policy: ([^\\"]+)\\r\\n"/)?.[1] ?? ''
 	const selfPolicy =
 		rodata.match(/s_csp_self:\s+\.ascii "Content-Security-Policy: ([^\\"]+)\\r\\n"/)?.[1] ?? ''
 	const directive = (name: string) =>
