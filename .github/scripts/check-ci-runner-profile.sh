@@ -5,7 +5,7 @@
 # windows-latest / windows-NNNN / windows-11-arm, macos-latest / macos-NN.
 # GitHub's larger and GPU runners (custom names, macos-NN-large/-xlarge) are
 # billed even for public repositories and fail. Our own runners pass:
-# sylphx-linux-{standard,large,xlarge,2xlarge}, and the macOS class as a label
+# sylphx-linux-{small,standard,large,xlarge,2xlarge}, and the macOS class as a label
 # array holding self-hosted, sylphx and macos. Anything else, including
 # expressions and multi-line selections, fails closed.
 set -euo pipefail
@@ -19,7 +19,7 @@ while IFS= read -r -d '' workflow; do
     found=1
     value="${value%%#*}"
     value="$(printf '%s' "$value" | sed -E "s/^[[:space:]]+//; s/[[:space:]]+\$//; s/^[\"']//; s/[\"']\$//")"
-    if [[ "$value" =~ ^sylphx-linux-(standard|large|xlarge|2xlarge)$ ]]; then
+    if [[ "$value" =~ ^sylphx-linux-(small|standard|large|xlarge|2xlarge)$ ]]; then
       continue
     fi
     if [[ "$value" =~ ^(ubuntu-(latest|[0-9]+\.[0-9]+(-arm)?)|windows-(latest|[0-9]{4}|11-arm)|macos-(latest|[0-9]+))$ ]]; then
