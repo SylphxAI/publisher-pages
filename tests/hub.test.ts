@@ -356,7 +356,7 @@ describe('Puzzled is now Tryit', () => {
 			['/apps/zh-hant/puzzled/privacy', 'https://tryit.fun/zh-HK/privacy'],
 			['/apps/zh-hant/puzzled/terms', 'https://tryit.fun/zh-HK/terms'],
 			['/apps/zh-hant/puzzled/support', 'https://tryit.fun/zh-HK/support'],
-		]) {
+		] as const) {
 			expect(rodata).toContain(`"${src}"\n    .byte ${dst.length}; .ascii "${dst}"`)
 		}
 		// Puzzled redirects run before trailing-slash canonicalization.
