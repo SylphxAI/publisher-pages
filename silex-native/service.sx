@@ -1,0 +1,72 @@
+// Pure-Silex stateless edge policy & redirect kernel for publisher-pages.
+// Zero Rust, zero Node, zero nginx, zero libc. Linked behind SylphxAI/silex ring.bin.
+
+#[total]
+fn liveops_ok(manifest_len: u64, sig_len: u64, expires_at: u64, now_sec: u64) -> u64 ensures { result <= 1 }
+{
+    let size_ok = if manifest_len > 0 && manifest_len <= 65536 { 1 } else { 0 };
+    let sig_ok = if sig_len == 64 { 1 } else { 0 };
+    let exp_ok = if expires_at > now_sec { 1 } else { 0 };
+    if size_ok == 1 && sig_ok == 1 && exp_ok == 1 {
+        1
+    } else {
+        0
+    }
+}
+
+#[total]
+fn ttl_rem(expires_at: u64, now_sec: u64) -> u64 ensures { result <= expires_at }
+{
+    if expires_at > now_sec {
+        expires_at - now_sec
+    } else {
+        0
+    }
+}
+
+// Bit-packed liveops check: (sig_len<<40) | (exp<<20) | (now) with manifest_len in cfg?
+// Actually pack: bits 0..16 = manifest_len, 16..24 = sig_len, 24..44 = exp_s, 44..60 = now_s (20-bit/16-bit safe).
+#[total]
+fn check_liveops_packed(payload: u64, max_manifest_cfg: u64) -> u64 {
+    let manifest_len = payload & 65535;
+    let sig_len = (payload >> 16) & 255;
+    let exp_s = (payload >> 24) & 65535;
+    let now_s = (payload >> 40) & 65535;
+    let max_len = if max_manifest_cfg >= 1 && max_manifest_cfg <= 65535 {
+        max_manifest_cfg
+    } else {
+        65535
+    };
+    let ok = if manifest_len > 0 && manifest_len <= max_len {
+        liveops_ok(manifest_len, sig_len, exp_s, now_s)
+    } else {
+        0
+    };
+    let rem = ttl_rem(exp_s, now_s);
+    (ok << 32) | rem
+}
+
+// Exact nginx.conf cache TTL mapping (0=well-known 3600s, 1=assets 3600s, 2=index.json 0s, 3=page 300s).
+#[total]
+fn cache_ttl_secs(kind: u64) -> u64 ensures { result <= 3600 }
+{
+    if kind == 0 || kind == 1 {
+        3600
+    } else if kind == 2 {
+        0
+    } else {
+        300
+    }
+}
+
+#[entry]
+#[total]
+#[stack_budget(512)]
+fn dispatch(cmd: u64, max_manifest_cfg: u64) with io: Io -> u64 {
+    let op = cmd >> 60;
+    if op == 0 {
+        check_liveops_packed(cmd & 1152921504606846975, max_manifest_cfg)
+    } else {
+        cache_ttl_secs(cmd & 15)
+    }
+}

@@ -1,0 +1,6 @@
+root = publisher_pages_sx
+[pkg.publisher_pages_sx]
+version = 1.0.0
+caps = pure
+grant = pure
+dir = src
