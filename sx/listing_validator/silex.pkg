@@ -1,0 +1,7 @@
+root = listing_validator
+
+[pkg.listing_validator]
+version = 0.1.0
+dir = src
+caps = pure
+grant = pure

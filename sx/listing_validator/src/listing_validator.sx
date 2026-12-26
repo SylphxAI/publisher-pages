@@ -1,0 +1,177 @@
+// Pure-Silex store-listing localization, asset-spec & publish-state FSM validator.
+// Mirrors src/{content,locales,render-core}.ts.
+// Disjoint from src/silex/liveops_policy.sx and silex-native/.
+// Zero loops, zero allocations, zero .rodata, zero external imports.
+
+// LOCALES count = 9 (en, de, es, fr, ja, ko, pt-BR, zh-Hans, zh-Hant).
+#[export_c]
+#[total]
+pub fn lv_locale_count_hub() -> u64
+    ensures { result == 9 }
+{
+    9
+}
+
+// APP_LOCALES count = 2 (en=bit 0, zh-Hant=bit 8).
+#[export_c]
+#[total]
+pub fn lv_locale_count_app() -> u64
+    ensures { result == 2 }
+{
+    2
+}
+
+#[export_c]
+#[total]
+pub fn lv_is_app_locale(locale_id: u64) -> u64
+    ensures { result <= 1 }
+{
+    if locale_id == 0 || locale_id == 8 { 1 } else { 0 }
+}
+
+// 1 iff all 9 hub locales (bits 0..8 = 511) are present.
+#[export_c]
+#[total]
+pub fn lv_hub_mask_complete(mask: u64) -> u64
+    ensures { result <= 1 }
+{
+    if (mask & 511) == 511 { 1 } else { 0 }
+}
+
+// 1 iff both standalone app locales (en=1, zh-Hant=256 => 257) are present.
+#[export_c]
+#[total]
+pub fn lv_app_mask_complete(mask: u64) -> u64
+    ensures { result <= 1 }
+{
+    if (mask & 257) == 257 { 1 } else { 0 }
+}
+
+// content::SLUG ^[a-z0-9]+(?:-[a-z0-9]+)*$ + reserved slug rejection.
+#[export_c]
+#[total]
+pub fn lv_slug_valid(
+    len: u64,
+    has_bad_char: u64,
+    starts_dash: u64,
+    ends_dash: u64,
+    has_double_dash: u64,
+    is_reserved: u64
+) -> u64
+    ensures { result <= 1 }
+{
+    if len == 0 || len > 80 {
+        0
+    } else if has_bad_char != 0 || starts_dash != 0 || ends_dash != 0 || has_double_dash != 0 || is_reserved != 0 {
+        0
+    } else {
+        1
+    }
+}
+
+// content::ASSET_FILE: ext 0=svg, 1=png, 2=webp, 3=avif, 4=jpg; lower-case only.
+#[export_c]
+#[total]
+pub fn lv_asset_spec_ok(
+    ext_code: u64,
+    has_upper: u64,
+    has_bad_char: u64,
+    size_bytes: u64,
+    max_bytes: u64
+) -> u64
+    ensures { result <= 1 }
+{
+    if ext_code >= 5 || has_upper != 0 || has_bad_char != 0 {
+        0
+    } else if size_bytes == 0 || size_bytes > max_bytes {
+        0
+    } else {
+        1
+    }
+}
+
+// content::Picture validation (positive dims <= 8192, non-empty src & alt).
+#[export_c]
+#[total]
+pub fn lv_picture_ok(w: u64, h: u64, has_src: u64, has_alt: u64) -> u64
+    ensures { result <= 1 }
+{
+    if w == 0 || h == 0 || w > 8192 || h > 8192 || has_src == 0 || has_alt == 0 {
+        0
+    } else {
+        1
+    }
+}
+
+// content::PALETTE_KEYS: 9 keys required in both light and dark modes (mask 511).
+#[export_c]
+#[total]
+pub fn lv_palette_complete(light_mask: u64, dark_mask: u64) -> u64
+    ensures { result <= 1 }
+{
+    if (light_mask & 511) == 511 && (dark_mask & 511) == 511 { 1 } else { 0 }
+}
+
+// content::Section style: 0=steps, 1=cards, 2=list.
+#[export_c]
+#[total]
+pub fn lv_section_style_valid(style_code: u64) -> u64
+    ensures { result <= 1 }
+{
+    if style_code < 3 { 1 } else { 0 }
+}
+
+// content.ts: apps with services and without coming-soon appear in /apps/index.json.
+#[export_c]
+#[total]
+pub fn lv_indexable_in_catalog(has_services: u64, coming_soon: u64) -> u64
+    ensures { result <= 1 }
+{
+    if has_services != 0 && coming_soon == 0 { 1 } else { 0 }
+}
+
+// content.ts deepLinks validator (SHA-256 fingerprint string length = 95 = 32*2+31).
+#[export_c]
+#[total]
+pub fn lv_deep_link_ok(apple_id_ok: u64, android_fp_len: u64, path_count: u64) -> u64
+    ensures { result <= 1 }
+{
+    if path_count > 64 {
+        return 0;
+    }
+    if apple_id_ok == 0 && android_fp_len == 0 {
+        0
+    } else if android_fp_len != 0 && android_fp_len != 95 {
+        0
+    } else {
+        1
+    }
+}
+
+// Publish-state FSM: 0=draft, 1=validating, 2=staged, 3=published, 4=rejected, 5=archived.
+// event: 0=validate, 1=stage, 2=publish, 3=unpublish, 4=archive.
+#[export_c]
+#[total]
+pub fn lv_publish_step(state: u64, event: u64, checks_ok: u64) -> u64
+    ensures { result <= 5 }
+{
+    if state >= 5 {
+        return 5;
+    }
+    if event == 4 {
+        return 5;
+    }
+    if state == 0 && event == 0 {
+        if checks_ok != 0 { 1 } else { 4 }
+    } else if state == 1 && event == 1 {
+        if checks_ok != 0 { 2 } else { 4 }
+    } else if state == 2 && event == 2 {
+        if checks_ok != 0 { 3 } else { 4 }
+    } else if state == 3 && event == 3 {
+        2
+    } else if state == 4 && event == 0 {
+        if checks_ok != 0 { 1 } else { 4 }
+    } else {
+        state
+    }
+}
